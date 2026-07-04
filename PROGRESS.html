@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DecisionAI — Прогресс проекта</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0b0f17; --panel: #141a25; --panel2: #10151f; --line: #283143;
+    --text: #dfe5ee; --muted: #8a93a6; --dim: #5a6478; --head: #f3f6fb;
+    --blue: #3b82f6; --cyan: #22d3ee; --green: #4ade80; --amber: #fbbf24;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+  /* ---- layout: sidebar + main ---- */
+  .layout { display: flex; align-items: flex-start; }
+  .sidebar {
+    position: sticky; top: 0; align-self: flex-start;
+    width: 250px; height: 100vh; flex-shrink: 0;
+    background: var(--panel2); border-right: 1px solid var(--line);
+    padding: 1.4rem 1rem; overflow-y: auto;
+  }
+  .brand { font-size: 1.15rem; font-weight: 800; color: var(--head); letter-spacing: .01em; }
+  .brand .dot { color: var(--cyan); }
+  .brand-sub { font-size: .7rem; color: var(--dim); margin: .25rem 0 1.2rem; line-height: 1.35; }
+  .nav { list-style: none; display: flex; flex-direction: column; gap: .12rem; }
+  .nav a {
+    display: flex; align-items: center; gap: .55rem;
+    text-decoration: none; color: var(--muted); font-size: .84rem;
+    padding: .45rem .6rem; border-radius: 8px; border-left: 2px solid transparent;
+    transition: background .12s, color .12s;
+  }
+  .nav a:hover { background: #1a2130; color: var(--text); }
+  .nav a.active { background: #16202f; color: var(--head); border-left-color: var(--cyan); font-weight: 600; }
+  .nav a .ico { width: 1.1rem; text-align: center; opacity: .8; font-size: .9rem; }
+  .nav .grouplabel { font-size: .64rem; text-transform: uppercase; letter-spacing: .12em; color: var(--dim); margin: 1rem 0 .35rem .6rem; font-weight: 700; }
+  .nav a.hot { color: #fde9c3; }
+  .nav a.hot .ico { opacity: 1; }
+
+  main { flex: 1; min-width: 0; padding: 2rem 2.4rem 4rem; max-width: 1180px; }
+
+  h1 { font-size: 1.8rem; color: var(--head); }
+  .subtitle { color: var(--muted); margin: .3rem 0 1.5rem; font-size: .88rem; }
+  h2.section { font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: var(--dim); margin: 2.4rem 0 .8rem; font-weight: 700; scroll-margin-top: 1rem; }
+  h2.section .anchor { color: #33405a; font-weight: 400; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem 1.4rem; margin-bottom: 1rem; }
+  .card h3 { font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: #6b7488; margin-bottom: .8rem; font-weight: 700; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 980px){ .grid2 { grid-template-columns: 1fr; } .sidebar { display: none; } main { padding: 1.4rem; } }
+
+  .bar-row { margin: .55rem 0; }
+  .bar-top { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: .3rem; }
+  .bar-top .lbl { color: #c2cad8; }
+  .bar-top .pct { color: #9aa4b8; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .track { height: 10px; background: #1e2636; border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+  .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg,var(--blue),var(--cyan)); }
+  .fill.green { background: linear-gradient(90deg,#16a34a,#4ade80); }
+  .fill.amber { background: linear-gradient(90deg,#b45309,#fbbf24); }
+  .fill.gray  { background: #3a4456; }
+  .big-track { height: 18px; }
+
+  .note { background: #0d1b34; border-left: 3px solid #1e40af; border-radius: 0 6px 6px 0; padding: .7rem 1rem; font-size: .86rem; color: #d6e4ff; margin: .5rem 0; }
+  .note.green { background: #0a2417; border-color: #166534; color: #d7f5e3; }
+  .note.amber { background: #221a08; border-color: #854d0e; color: #fde9c3; }
+  .note.red   { background: #250f12; border-color: #9f1239; color: #ffd8de; }
+  .note strong { color: #fff; }
+  code { font-family: 'Cascadia Code','Fira Code',monospace; font-size: .82em; color: #93c5fd; background: rgba(0,0,0,.3); padding: .05rem .35rem; border-radius: 4px; }
+
+  .phase { border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: .9rem; background: var(--panel); scroll-margin-top: 1rem; }
+  .phase.done { border-color: #1d5e3a; }
+  .phase.now  { border-color: #8a5a12; }
+  .phase.next { border-color: #1e3a6b; }
+  .phase-head { display: flex; align-items: center; gap: .9rem; margin-bottom: .5rem; }
+  .pnum { width: 2.2rem; height: 2.2rem; border-radius: 8px; display:flex; align-items:center; justify-content:center; font-weight: 800; font-size: 1.05rem; flex-shrink:0; background:#1e2636; color:var(--muted); }
+  .phase.done .pnum { background:#0a2417; color:var(--green); }
+  .phase.now  .pnum { background:#221a08; color:var(--amber); }
+  .phase.next .pnum { background:#0d1b34; color:#60a5fa; }
+  .ptitle { font-size: 1rem; font-weight: 700; color: var(--head); }
+  .pstatus { font-size: .7rem; font-weight: 700; padding: .12rem .5rem; border-radius: 999px; margin-left: .5rem; vertical-align: middle; }
+  .st-done { background:#0a2417; color:var(--green); border:1px solid #166534; }
+  .st-now  { background:#221a08; color:var(--amber); border:1px solid #854d0e; }
+  .st-next { background:#0d1b34; color:#60a5fa; border:1px solid #1e40af; }
+  .psub { font-size: .82rem; color: var(--muted); margin-bottom: .5rem; }
+
+  .steps { list-style: none; display: flex; flex-direction: column; gap: .28rem; }
+  .steps li { font-size: .84rem; padding-left: 1.4rem; position: relative; color: #aab3c4; }
+  .steps li.ok { color: #cfe9da; }
+  .steps li.ok::before { content:'✓'; position:absolute; left:.2rem; color:var(--green); }
+  .steps li.todo::before { content:'○'; position:absolute; left:.25rem; color:var(--dim); font-size:.75rem; top:.15rem; }
+  .steps li.todo { color:var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #232c3c; vertical-align: top; }
+  th { color: #6b7488; font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+  td.k { color: #c2cad8; white-space: nowrap; }
+  .chip { display:inline-block; padding:.12rem .5rem; border-radius:999px; font-size:.72rem; font-weight:600; }
+  .c-ok { background:#0a2417; color:var(--green); border:1px solid #166534; }
+  .c-part { background:#221a08; color:var(--amber); border:1px solid #854d0e; }
+  .c-no { background:#1a1a1a; color:#7a8398; border:1px solid #333b4d; }
+
+  .kv { display:grid; grid-template-columns: max-content 1fr; gap:.35rem 1rem; font-size:.85rem; }
+  .kv dt { color:#c2cad8; font-weight:600; }
+  .kv dd { color:#aab3c4; }
+
+  .mono { font-family:'Cascadia Code','Fira Code',monospace; font-size:.8rem; background:#0b1422; border:1px solid #1e3a5f; border-radius:8px; padding:.8rem 1rem; color:#cfe0f5; line-height:1.7; }
+  .mono .c { color:#6b7488; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">Decision<span class="dot">AI</span></div>
+    <div class="brand-sub">Decision Intelligence Platform · прозрачное, оспоримое, воспроизводимое расследование решений</div>
+
+    <div class="nav grouplabel">Обзор</div>
+    <ul class="nav">
+      <li><a href="#overview"><span class="ico">◆</span>Где мы сейчас</a></li>
+      <li><a href="#goal"><span class="ico">◎</span>Цель проекта</a></li>
+      <li><a href="#better"><span class="ico">▲</span>Чем мы лучше</a></li>
+      <li><a href="#match"><span class="ico">▤</span>Соответствие цели</a></li>
+    </ul>
+
+    <div class="nav grouplabel">Ход работ</div>
+    <ul class="nav">
+      <li><a href="#phases"><span class="ico">▦</span>Фазы и шаги</a></li>
+      <li><a href="#pdf" class="hot"><span class="ico">▣</span>Решения по PDF</a></li>
+      <li><a href="#live" class="hot"><span class="ico">✸</span>Живая проверка (COVID)</a></li>
+    </ul>
+
+    <div class="nav grouplabel">Архитектура</div>
+    <ul class="nav">
+      <li><a href="#adr"><span class="ico">§</span>Решения (ADR)</a></li>
+      <li><a href="#db"><span class="ico">▥</span>Структура БД</a></li>
+      <li><a href="#integration"><span class="ico">⇄</span>Интеграция</a></li>
+    </ul>
+
+    <div class="nav grouplabel">Практика</div>
+    <ul class="nav">
+      <li><a href="#run"><span class="ico">▶</span>Как запустить</a></li>
+      <li><a href="#status"><span class="ico">●</span>Текущий статус</a></li>
+    </ul>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+    <h1>DecisionAI — Прогресс проекта</h1>
+    <p class="subtitle">Python · FastAPI · Pydantic · SQLAlchemy · Alembic · PostgreSQL · DDD-слои · React + TypeScript (Vite) · движок рассуждения за портом (реальный <strong>Opus 4.8</strong> подключён)</p>
+
+    <!-- ===== OVERVIEW ===== -->
+    <h2 class="section" id="overview">Где мы сейчас <span class="anchor">#overview</span></h2>
+    <div class="card">
+      <h3 style="color:#6b7488">Общий прогресс по roadmap</h3>
+      <div class="bar-row">
+        <div class="bar-top"><span class="lbl">Фазы 1–5 готовы · Phase 5 вживую · retrieval на эмбеддингах · Phase 6 core готово — MILESTONE 2026-07-04 (dev 24/24, holdout 8/8) + read-only витрина <code>/lab</code>; TestSuite/SuiteRun diff-UI (ADR-016) остаётся</span><span class="pct">~96%</span></div>
+        <div class="track big-track"><div class="fill green" style="width:96%"></div></div>
+      </div>
+      <div class="note green" style="margin-bottom:0">
+        <strong>Крупный блок закрыт.</strong> Полная цепочка работает end-to-end на настоящем LLM и реальных документах:
+        <em>PDF-загрузка → чанки → <strong>семантический retrieval</strong> + trace → рассуждение (Opus 4.8, structured output) → вердикт с доказательствами →
+        детерминированная уверенность из домена</em>. Движок за портом <code>ReasoningEngine</code> — модель меняется через <code>.env</code>, без правок домена.
+      </div>
+      <div class="note green" style="margin-bottom:0">
+        <strong>Retriever переведён с lexical-заглушки на эмбеддинги (BGE-small, локально, $0).</strong> Живой контролируемый
+        замер (один корпус, Opus 4.8, отличается только ретривер) доказал тезис ADR-016: скачущая уверенность шла от
+        <em>retrieval-churn</em>, а не от confidence-модели — на подкреплённом вопросе разброс схлопнулся <strong>0.42 → 0.00</strong>.
+        Честно: на недоподкреплённом вопросе (варианты) эмбеддинги стабильность НЕ выдумывают — и это правильно (см. «Живую проверку»).
+        Живая БД перезаполнена: <strong>18 статей / 1606 чанков</strong>, все с эмбеддингами.
+      </div>
+    </div>
+
+    <!-- ===== GOAL ===== -->
+    <h2 class="section" id="goal">Цель проекта <span class="anchor">#goal</span></h2>
+    <div class="card">
+      <div class="note" style="margin-top:0">
+        Превратить «чёрный ящик» AI в <strong>прозрачное, оспоримое и воспроизводимое расследование</strong>.
+        Пользователь не читает готовый ответ — он <strong>участвует</strong>: видит, какие улики приняты/отвергнуты и почему,
+        оспаривает решение, создаёт ветки и сравнивает версии. Уверенность — не магия, а число, которое можно проверить против реальности.
+      </div>
+      <div class="note amber" style="margin-bottom:0">
+        Прикладная цель: демо, которое бьёт в боль фаундеров — «непонятно, как AI принимает решение». Эмоциональный центр — момент,
+        когда твой challenge создаёт новую версию расследования и видно, <em>что именно</em> и <em>почему</em> изменилось.
+      </div>
+    </div>
+
+    <!-- ===== BETTER ===== -->
+    <h2 class="section" id="better">Чем мы лучше других решений <span class="anchor">#better</span></h2>
+    <div class="card">
+      <div class="note amber" style="margin-top:0">
+        <strong>Честно:</strong> мы не убираем чёрный ящик полностью — модель всё равно сама решает,
+        <em>supports / contradicts</em> источник или релевантен на 70%. Мы его <strong>сжимаем</strong>
+        и делаем его выходы <strong>оспоримыми, трассируемыми и воспроизводимыми</strong>.
+      </div>
+      <table>
+        <tr><th>Подход</th><th>Что они делают</th><th>Что у нас иначе</th></tr>
+        <tr>
+          <td class="k">Black box / классический «explainable AI»</td>
+          <td>Объясняют вывод <em>постфактум</em> (feature importance, attention).</td>
+          <td><strong>Само расследование и есть структура</strong> (evidence → verdict → conclusion) — записанная, а не реконструированная.</td>
+        </tr>
+        <tr>
+          <td class="k">«Калькулятор с весами»</td>
+          <td>Прозрачность = показать арифметику весов.</td>
+          <td>Прозрачность на уровне <strong>источника</strong>: вот статья, вердикт, <em>почему отклонён</em>, что изменится при возражении. Формула — commodity.</td>
+        </tr>
+        <tr>
+          <td class="k">Decision Intelligence (causal + метаданные)</td>
+          <td>Хранят метаданные решений для аудита; обещают каузальность.</td>
+          <td>Метаданные делаем буквально (Investigation + ExecutionRecord + RetrievalTrace). <strong>Каузальность не переобещаем</strong> — у нас трассируемость evidence→conclusion.</td>
+        </tr>
+        <tr>
+          <td class="k">Agentic confidence, «подстраивается под фидбек»</td>
+          <td>Score <em>адаптируется под пользователя</em> — фидбек двигает число.</td>
+          <td>Фидбек — <strong>оцениваемый ввод</strong>: система сама судит (accept / contradicts / reject), пишет причину, оригинал неизменен. <strong>Спорить можно — заставить нельзя.</strong></td>
+        </tr>
+      </table>
+      <div class="note green" style="margin:.6rem 0 0">
+        <strong>Одной строкой:</strong> другие оптимизируют <em>убедительность</em> вывода. Мы — его
+        <strong>оспоримость и неизменный аудит</strong>. Их системы гнутся под человека; наша даёт
+        человеку перекрёстный допрос, держит позицию и хранит протокол.
+      </div>
+
+      <h3 style="margin-top:1.4rem">Против RAG-инструментов 2026: что делают они — что делаем мы</h3>
+      <table>
+        <tr><th>Направление</th><th>Что делают они</th><th>Что делаем мы</th></tr>
+        <tr>
+          <td class="k">Цитаты в ответах<br/><span style="color:var(--dim);font-size:.75rem">ALCE-бенчмарки</span></td>
+          <td>Проверяют, что у ответа есть корректные citations. Даже у сильных моделей ~50% ответов без полного citation support.</td>
+          <td>Ссылка рядом с ответом ≠ доказательство. У нас каждая улика несёт <strong>вердикт + причину</strong> (accepted / contradicts / rejected) и провенанс до страницы PDF.</td>
+        </tr>
+        <tr>
+          <td class="k">RAG evaluation<br/><span style="color:var(--dim);font-size:.75rem">RAGAS, RAGChecker, TruLens, DeepEval</span></td>
+          <td>Считают relevance / faithfulness / groundedness — десятки score'ов для разработчика.</td>
+          <td>Не dashboard из 14 чисел, а <strong>человекочитаемый вывод</strong>: «поддержан N независимыми документами, уверенность ограничена, вот почему».</td>
+        </tr>
+        <tr>
+          <td class="k">Tracing / observability<br/><span style="color:var(--dim);font-size:.75rem">Langfuse, Arize Phoenix, LangSmith</span></td>
+          <td>Записывают весь жизненный цикл запроса: prompt, retrieval, tool calls, latency.</td>
+          <td>Trace показывает <em>что произошло</em> — наш RetrievalTrace + ExecutionRecord + evidence-вердикты показывают <strong>какое утверждение чем доказано</strong>.</td>
+        </tr>
+        <tr>
+          <td class="k">Enterprise evaluators<br/><span style="color:var(--dim);font-size:.75rem">Microsoft Foundry</span></td>
+          <td>Groundedness / relevance / completeness — model-judged score 1–5 за <em>один прогон</em>.</td>
+          <td>Проверяем <strong>устойчивость решения</strong>: переживают ли evidence и уверенность эквивалентные перефразировки вопроса (paraphrase variance, ADR-016).</td>
+        </tr>
+        <tr>
+          <td class="k">Cross-query consistency<br/><span style="color:var(--dim);font-size:.75rem">CQC-RAG (preprint 2026, не верифицирован)</span></td>
+          <td>Runtime-выбор ответа: фиксируют пул документов, re-rank под каждую перефразировку, побеждает ответ со стабильной поддержкой.</td>
+          <td>Та же ставка, слоем ниже: их пул фиксирован — они <strong>не видят, что retrieval вообще не нашёл нужный документ</strong>. Мы это ловим (vaccine: lexical 0 чанков → embedding 8/8). Их confidence — мнение модели-судьи; наш — <strong>детерминированная пересчитываемая функция</strong>. Слои складываются, не конкурируют.</td>
+        </tr>
+      </table>
+      <div class="note" style="margin:.6rem 0 0">
+        <strong>Позиция на рынке:</strong> не «ещё один explainable RAG» (там тесно), а
+        <strong>Decision Reliability Layer</strong> — проверяемый отчёт, <em>почему этому ответу можно или нельзя доверять</em>,
+        для областей с ценой ошибки (медицина, финансы, legal, policy), где аудит и robustness — требования AI Act / NIST, а не фича.
+      </div>
+      <div class="note amber" style="margin:.4rem 0 0">
+        <strong>Известный пробел (общий со всей индустрией):</strong> claim-level разбор — supported / contradicted / insufficient
+        <em>на каждое утверждение</em>, а не на источник. Judge-модели это делают непрозрачно; никто не отгружает как аудируемую
+        версионированную функцию. Это следующий по ценности инкремент (Phase 6).
+      </div>
+    </div>
+
+    <!-- ===== MATCH ===== -->
+    <h2 class="section" id="match">Насколько проект соответствует цели <span class="anchor">#match</span></h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>По механике / архитектуре</h3>
+        <div class="bar-row"><div class="bar-top"><span class="lbl">UX-петля: challenge → branch → diff</span><span class="pct">90%</span></div><div class="track"><div class="fill green" style="width:90%"></div></div></div>
+        <div class="bar-row"><div class="bar-top"><span class="lbl">Объяснимость (вердикты + разбор confidence)</span><span class="pct">90%</span></div><div class="track"><div class="fill green" style="width:90%"></div></div></div>
+        <div class="bar-row"><div class="bar-top"><span class="lbl">Immutability / воспроизводимость / аудит</span><span class="pct">90%</span></div><div class="track"><div class="fill green" style="width:90%"></div></div></div>
+        <div class="bar-row"><div class="bar-top"><span class="lbl">Доверие к уверенности (калибровка + консистентность)</span><span class="pct">72%</span></div><div class="track"><div class="fill green" style="width:72%"></div></div></div>
+      </div>
+      <div class="card">
+        <h3>Как реальный продукт</h3>
+        <div class="bar-row"><div class="bar-top"><span class="lbl">Настоящий reasoning (LLM, Opus 4.8)</span><span class="pct">80%</span></div><div class="track"><div class="fill green" style="width:80%"></div></div></div>
+        <div class="bar-row"><div class="bar-top"><span class="lbl">Реальные данные / корпус документов (18 PDF)</span><span class="pct">75%</span></div><div class="track"><div class="fill green" style="width:75%"></div></div></div>
+        <div class="bar-row"><div class="bar-top"><span class="lbl">Качество retrieval (семантические эмбеддинги)</span><span class="pct">78%</span></div><div class="track"><div class="fill green" style="width:78%"></div></div></div>
+        <div class="note" style="margin:.6rem 0 0;font-size:.82rem">
+          Вывод: <strong>архитектура ≈ 90%</strong>, как продукт «решений на реальном AI» — уже <strong>~78%</strong>.
+          Мозг живой, данные реальные, retrieval семантический; узкое место сместилось к калибровке уверенности на
+          <em>разных вопросах</em> (v3 реализован; консистентность к перефразировкам доказана вживую).
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PHASES ===== -->
+    <h2 class="section" id="phases">Фазы и шаги <span class="anchor">#phases</span></h2>
+
+    <div class="phase done">
+      <div class="phase-head"><div class="pnum">1</div><div><span class="ptitle">Decision Engine v1</span><span class="pstatus st-done">ГОТОВО</span><div class="psub">Детерминированный движок, настоящий домен + Postgres, тесты.</div></div></div>
+      <ul class="steps">
+        <li class="ok">Include / Exclude Evidence — challenge → ветка</li>
+        <li class="ok">Confidence Model v2 — нейтральный прайор 0.50, потолок &lt;100%, объяснимая (breakdown)</li>
+        <li class="ok">Branch creation — оригинал неизменен (immutability)</li>
+        <li class="ok">Движок за портом <code>ReasoningEngine</code> — модель подменяется без правок домена</li>
+      </ul>
+    </div>
+
+    <div class="phase done">
+      <div class="phase-head"><div class="pnum">2</div><div><span class="ptitle">Evaluation Harness · Diff · Операционная телеметрия</span><span class="pstatus st-done">ГОТОВО (MVP)</span><div class="psub">Benchmark + калибровка · Decision Diff-экран · ExecutionRecord (ADR-010) · режимы показа уверенности (ADR-013).</div></div></div>
+      <ul class="steps">
+        <li class="ok">Benchmark: датасет + baseline-diff + Brier / ECE / reliability</li>
+        <li class="ok">Decision Diff — отдельный роут, confidence delta, evidence changelist</li>
+        <li class="ok">Investigation Telemetry — persist, переживает reload; cost / duration / tokens</li>
+        <li class="ok">Confidence Presentation Modes (Verdict / Balance / %) — фронт проецирует, не пересчитывает</li>
+      </ul>
+    </div>
+
+    <div class="phase done">
+      <div class="phase-head"><div class="pnum">4</div><div><span class="ptitle">Investigation Workspace + Decision Normalization</span><span class="pstatus st-done">ГОТОВО</span><div class="psub">Дерево веток, навигация, evidence board · свободный вопрос → DecisionSpec с провенансом (ADR-014).</div></div></div>
+      <ul class="steps">
+        <li class="ok">Реальное дерево веток из endpoint — узлы, Δconfidence, клик-навигация</li>
+        <li class="ok">Workspace layout — verdict hero, evidence board, branch banner</li>
+        <li class="ok"><code>DecisionNormalizer</code> порт + <code>DecisionType</code> enum + <code>canonicalKey</code></li>
+        <li class="ok">LandingPage: textarea → Analyze → просмотр spec → Confirm &amp; Run</li>
+      </ul>
+    </div>
+
+    <div class="phase done">
+      <div class="phase-head"><div class="pnum">5</div><div><span class="ptitle">Intelligent Evidence Reasoning</span><span class="pstatus st-done">ГОТОВО · проверено вживую</span><div class="psub">PDF → retrieval trace → реальный LlmReasoningEngine → multi-doc вердикт (ADR-017).</div></div></div>
+      <ul class="steps">
+        <li class="ok">Минимальный ingestion: <code>document_id · page · chunk · text</code> (миграция 0006)</li>
+        <li class="ok">Retrieval trace: кандидаты, top-K, scores, версия стратегии (миграция 0007)</li>
+        <li class="ok"><code>LlmReasoningEngine</code> — Opus 4.8, adaptive thinking, structured output</li>
+        <li class="ok">Evidence accept / reject + reason + linked hypothesis + confidence impact</li>
+        <li class="ok">Multi-document verdict + полный trace, привязанный к investigation id</li>
+        <li class="ok"><strong>EmbeddingRetriever</strong> (BGE-small, локальный ONNX, $0) заменил lexical-заглушку — swap порта <code>Retriever</code>, домен не тронут (миграция 0009: <code>chunks.embedding</code>)</li>
+        <li class="todo"><em>Extensions:</em> entities/tags/quality, versioned retrieval config, reranking, pgvector (при росте корпуса)</li>
+      </ul>
+    </div>
+
+    <div class="phase done">
+      <div class="phase-head"><div class="pnum">6</div><div><span class="ptitle">Decision Evaluation &amp; Regression Lab</span><span class="pstatus st-done">CORE ГОТОВО · MILESTONE 2026-07-04</span><div class="psub">Два родственных, но разных трека под одним именем: (a) согласованность вердиктов по перефразировкам, ADR-016; (b) корректность против размеченного синтетического корпуса, ADR-019–022. Оба измерены живьём; у (a) остался собственный TestSuite/SuiteRun diff-UI.</div></div></div>
+      <ul class="steps">
+        <li class="ok">Eval-suite <code>backend/tests/eval</code> на реальном движке: level 1 (contract) + level 2 (retrieval) — детерминированные, в CI</li>
+        <li class="ok">Level 3 (<code>run_semantic_eval.py</code>) — живой Opus; режим <code>--paraphrase-variance</code>: разброс confidence / документов / evidence по перефразировкам</li>
+        <li class="ok">Record/replay: LIVE один раз сохраняет evidence → <code>--replay</code> пересчитывает модель офлайн за $0 (лог <code>MODE: LIVE/REPLAY</code>)</li>
+        <li class="ok"><strong>Корневой блокер найден и устранён:</strong> churn шёл от lexical-retrieval, не от confidence-модели. Живой before/after (один корпус, только ретривер меняется): разброс уверенности <strong>0.42 → 0.00</strong></li>
+        <li class="ok">Условие возврата к UI выполнено (2026-07-02): 3 live-кейса на актуальном корпусе покрывают все режимы (стабильный / тонкий / recall), v3 подтверждён честным на каждом; read-only Reproducibility Report (<code>/reproducibility/:caseId</code>) уже в UI</li>
+        <li class="ok"><strong>ADR-019–022 controlled regression corpus — MILESTONE 2026-07-04:</strong> синтетический корпус (Meridian Dynamics) с fact-anchor truth layer, 9 категорий-ловушек; dev <strong>24/24</strong>, unseen holdout <strong>8/8</strong>, baseline <code>adr022-gold9</code> принят после внешнего review</li>
+        <li class="ok">Read-only milestone-витрина <code>/lab</code> (тот же день): таблица кейсов + drill-down (question/verdict/evidence) из записанных JSON, holdout — только агрегат (<code>gold_holdout.json</code> никогда не открывается); <code>GET /api/regression-lab/summary</code> и <code>/regression-lab/cases/{id}</code>, без LLM и без пересчёта</li>
+        <li class="todo"><code>TestSuite</code> / <code>SuiteRun</code> — DB-backed write-once store (для ADR-016 paraphrase-lab, не для <code>/lab</code> выше)</li>
+        <li class="todo">Diff-UI расходящихся прогонов + полный Reproducibility Report для покупателя (переиспользует <code>DecisionDiffPage</code>); Evidence Stability Report — экспортируемая проекция того же <code>SuiteRun</code></li>
+        <li class="todo">Claim-level support (supported / contradicted / insufficient на утверждение) — самый ценный инкремент, пробел всей индустрии</li>
+      </ul>
+    </div>
+
+    <!-- ===== PDF DECISIONS (dedicated block) ===== -->
+    <h2 class="section" id="pdf">Решения по обработке PDF <span class="anchor">#pdf</span></h2>
+    <div class="card">
+      <div class="note" style="margin-top:0">
+        Как загружаются документы и во что превращаются перед рассуждением. Все решения ниже — <strong>эмпирические</strong>,
+        проверены на настоящих научных статьях по Long COVID, а не в теории.
+      </div>
+
+      <h3 style="margin-top:1rem">Пайплайн загрузки</h3>
+      <div class="kv" style="margin-bottom:1rem">
+        <dt>Загрузка</dt><dd><code>POST /api/documents</code> (multipart) → temp-файл → парсинг → чанки → Postgres → temp удаляется. Список: <code>GET /api/documents</code>.</dd>
+        <dt>document_id</dt><dd>slug из имени файла + случайный суффикс. Клиентскому id не доверяем как ключу.</dd>
+        <dt>Хранение</dt><dd>таблицы <code>documents</code> + <code>chunks</code> в Postgres. Текст чанка живёт только в infra; <code>EvidenceRef</code> держит лишь ссылку <code>document_id/page/chunk_id</code> (граница ADR-003), не сам текст.</dd>
+      </div>
+
+      <h3>Извлечение текста — режим <code>plain</code>, не <code>layout</code></h3>
+      <div class="note red" style="margin-top:.3rem">
+        <strong>Находка (реальный баг, пойман до reasoner'а):</strong> pypdf-режим <code>layout</code> задумывался как «защита от
+        многоколоночной вёрстки», но на настоящей плотной 2-колоночной статье он <strong>раздул текст пробелами и дал 442 мусорных
+        чанка</strong> (рвал предложения по прогалинам). Тот же файл в режиме <code>plain</code> — <strong>113 чистых связных чанков</strong>.
+        Дефолт откачен на <code>plain</code> на эмпирическом основании; вернуть <code>layout</code> — только если корпус сменится на тип,
+        где <code>plain</code> реально перемешивает колонки.
+      </div>
+
+      <h3 style="margin-top:1rem">Разбиение на чанки — по абзацам + страховка</h3>
+      <div class="kv" style="margin-bottom:1rem">
+        <dt>Стратегия</dt><dd>по абзацам (<code>\n\n</code>), жадно до ~1000 символов. Внутри абзаца не режет.</dd>
+        <dt>Страховка</dt><dd>если абзац сам длиннее лимита (частый случай в колонках без пустых строк) — режем по <strong>границам предложений</strong>, а не бросаем один гигантский блок. Hard-slice — только если текст вообще без пунктуации.</dd>
+        <dt>chunk_id</dt><dd>детерминированный <code>document_id:page:position</code> → повторный ingest даёт стабильные id.</dd>
+        <dt>Метаданные</dt><dd>пока только <code>page</code>. Entities / dates / tags / quality — осознанно отложены (extension ADR-017), смысл чанков от этого не страдает.</dd>
+      </div>
+
+      <h3>Retrieval — семантический (эмбеддинги), запросы на английском</h3>
+      <div class="note green" style="margin-top:.3rem">
+        <strong>Заглушка заменена:</strong> <code>EmbeddingRetriever</code> (BGE-small через локальный ONNX, $0, офлайн после первой
+        загрузки модели) матчит по смыслу, а не по токенам. Прежний <code>LexicalRetriever</code> был языко-слеп и промахивался мимо
+        документов по формулировке: вопрос про вакцины поднимал <strong>0 чанков</strong> из vaccine-статьи, prevalence-вопрос —
+        <strong>0</strong> из prevalence-меты. Эмбеддинги это чинят: те же вопросы поднимают свои статьи (8/8 для вакцин).
+        Выбор через <code>DECISIONAI_RETRIEVER=embedding</code> (default); векторы считаются на ингесте (<code>chunks.embedding</code>,
+        миграция 0009), брутфорс-косинус на numpy. Корпус BGE-small английский → запросы пока по-английски; мультиязычность — смена модели.
+      </div>
+      <div class="note amber" style="margin:.3rem 0 0">
+        <strong>Честная граница:</strong> на корпусе из ~5 взаимозаменяемых симптомных статей эмбеддинги улучшают <em>recall и глубину</em>
+        поддержки и стабилизируют уверенность, но точный набор «какие 3 из 5» остаётся чувствительным к формулировке у обоих ретриверов.
+        Решающая ось — не «те же документы», а «правильный документ поднимается стабильно» + не скачет уверенность.
+      </div>
+
+      <div class="note green" style="margin-bottom:0">
+        <strong>Принцип, который это защищает</strong> (см. ADR-018): <em>Evidence volume must not be mistaken for independent corroboration.</em>
+        Длинный документ не должен автоматически весить больше короткого — единица веса это независимый источник, а не количество текста.
+      </div>
+    </div>
+
+    <!-- ===== LIVE VERIFICATION ===== -->
+    <h2 class="section" id="live">Живая проверка Phase 5 — корпус Long COVID <span class="anchor">#live</span></h2>
+    <div class="card">
+      <div class="note" style="margin-top:0">
+        <strong>Корпус:</strong> 7 научных статей (603 чанка), Opus 4.8, реальный API-ключ. Прогнаны все <strong>5 приёмочных вопросов</strong>
+        (на английском). Цель — не «даёт ли ответ», а проверить свойства, ради которых строится платформа.
+      </div>
+      <table>
+        <tr><th>Вопрос</th><th>Confidence</th><th>Источники</th><th>Наблюдение</th></tr>
+        <tr><td class="k">Q1 · симптомы</td><td>0.99</td><td>5 accepted (3 из 1 статьи)</td><td>over-counting</td></tr>
+        <tr><td class="k">Q2 · факторы риска</td><td>0.646</td><td>5 из 2 статей</td><td><span class="chip c-ok">адекватно, hedged</span></td></tr>
+        <tr><td class="k">Q3 · варианты вируса</td><td>0.702</td><td>5 из <strong>1</strong> статьи</td><td>канон single-doc over-counting</td></tr>
+        <tr><td class="k">Q4 · почему уверен в fatigue</td><td>0.55</td><td>WEAK_PENALTY demo</td><td><span class="chip c-ok">правильно снижена</span></td></tr>
+        <tr><td class="k">Q5 · сильные vs ограниченные</td><td>0.99</td><td>6 из <strong>4</strong> статей</td><td><span class="chip c-ok">лучший multi-doc</span></td></tr>
+      </table>
+      <div class="note green" style="margin-top:.6rem">
+        <strong>Reasoning-слой — сильный.</strong> Модель дискриминирует (отвергает методологический мусор, принимает findings),
+        хеджирует, синтезирует по нескольким статьям (Q5 — по 4), справляется с мета-вопросами (Q4, Q5). Появился вердикт
+        <code>contradicts</code>, который реально снижает уверенность — не черри-пикинг. Полная трассируемость: виден чанк, цитата, вердикт.
+      </div>
+      <div class="note green" style="margin-bottom:0">
+        <strong>ConfidenceModel v3 реализован и провалидирован.</strong> Баг калибровки был <em>измерен</em> (не предположен):
+        <em>single-document over-counting</em> — N чанков одной статьи считались как N независимых голосов, из-за чего
+        одно-источниковые прогоны получали самую высокую уверенность. Фикс: v3 группирует support <strong>и</strong> contradiction
+        по <code>document_id</code>, применяет diminishing returns внутри документа и <strong>cap при одном независимом источнике (0.65)</strong>.
+        Выбор версии через <code>DECISIONAI_CONFIDENCE_MODEL_VERSION</code> (default <strong>v3</strong> для новых прогонов; старые остаются
+        на v2, не пересчитываются). <strong>ADR-018 → Implemented + validated.</strong> Подтверждено before/after на одном и том же
+        evidence (реальный Opus, 8 перефразировок × 2 кейса): <em>variants</em> (слабый/одно-источник) high-band <strong>8/8 → 0/8</strong>;
+        <em>factual</em> (сильный/мульти-док) <strong>8/8 → 6/8 сохранён</strong>. WEAK_PENALTY оставлен как есть — фикс-штраф за слабый
+        источник, по-чанково (сознательно). Baseline записан в <code>tests/eval/runs/</code>, воспроизводится через <code>--replay</code> за $0.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="note green" style="margin-top:0">
+        <strong>Embeddings before/after — консистентность к перефразировкам (2026-07-02, Opus 4.8, один 6-PDF корпус, effort=high, отличается ТОЛЬКО ретривер).</strong>
+        Честный, не черри-пикнутый результат: <strong>асимметрия — это и есть находка</strong> (ретривер, который «всегда побеждает», подозрителен).
+      </div>
+      <table>
+        <tr><th>Вопрос</th><th>Разброс уверенности (lexical → embedding)</th><th>Что это значит</th></tr>
+        <tr>
+          <td class="k"><code>factual</code><br/>(корпус поддерживает)</td>
+          <td>v2 <span class="chip c-part">0.42</span> → <span class="chip c-ok">0.00</span> (embedding все 0.99)</td>
+          <td><strong>Чистая победа.</strong> Скачущая уверенность шла от retrieval-churn, не от confidence-модели (тезис ADR-016).</td>
+        </tr>
+        <tr>
+          <td class="k"><code>calibration_variants</code><br/>(корпус недоподкреплён)</td>
+          <td>v2 0.24 → <span class="chip c-part">0.55</span> (embedding даже больше)</td>
+          <td><strong>Не уменьшился — и это правильно.</strong> ~1 вариант-специфичный документ (ijerph). Эмбеддинги честно реагируют, когда формулировка уходит за пределы корпуса. v3-cap срабатывает у ОБОИХ (high-band 4/6→0/6 и 6/6→1/6).</td>
+        </tr>
+        <tr>
+          <td class="k"><code>vaccine</code><br/>(recall)</td>
+          <td>вердикт корректный, 0.77 (high), PASS</td>
+          <td><strong>Recall-выигрыш вживую.</strong> Эмбеддинги подняли vaccine-статью, которую lexical возвращал 0–1 чанком.</td>
+        </tr>
+      </table>
+      <div class="note green" style="margin-top:.6rem">
+        <strong>Вывод.</strong> Embeddings + v3 дают <em>честную</em> калибровку: стабилизируют уверенность там, где корпус реально
+        поддерживает вопрос (factual 0.42→0.00), чинят recall для off-vocabulary вопросов (vaccine), и <strong>не выдумывают</strong>
+        стабильность там, где корпус тонок (variants) — v3-cap там ограничивает уверенность у обоих ретриверов. Ни один слой не
+        притворяется уверенным там, где корпус не может ответить.
+      </div>
+      <div class="note amber" style="margin-bottom:0">
+        <strong>Честная оговорка (везде):</strong> chunk-level и exact-набор документов НЕ стабильнее под эмбеддингами (они поднимают
+        шире) — выигрыш в калибровке уверенности + recall + глубине поддержки, а не в «те же чанки каждый раз». Все прогоны в
+        <code>runs/</code> (ledger в <code>tests/eval/README.md</code>), пересчёт бесплатный через <code>--replay</code>. Всего потрачено ~$2–4.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="note red" style="margin-top:0">
+        <strong>Найден и починен баг: UI молча показывал устаревшие lexical-данные вместо оплаченных embedding-результатов.</strong>
+        Как только у кейса появилось два файла (<code>variance-&lt;case&gt;.json</code> для lexical и <code>-embedding.json</code>
+        для embedding), <code>GET /api/eval-runs</code> дедуплицировал по <code>case_id</code> в порядке сортировки файлов —
+        а <code>-embedding.json</code> алфавитно идёт <strong>раньше</strong> обычного <code>.json</code> (<code>-</code> &lt; <code>.</code>),
+        поэтому lexical молча перезаписывал embedding. Бейджи «paid» на лендинге и Reproducibility Report показывали старые
+        lexical-цифры, хотя прод работает на <code>DECISIONAI_RETRIEVER=embedding</code>. Деньги потратили на доказательство
+        embedding-результата — UI тихо показывал старый.
+      </div>
+      <div class="note green" style="margin-bottom:0">
+        <strong>Починено и проверено вживую в браузере.</strong> Оба endpoint'а теперь явно предпочитают embedding-файл, если есть
+        оба (соответствует продакшн-дефолту); ответы несут поле <code>retriever</code>. После фикса <code>calibration_variants</code>
+        в браузере корректно показывает embedding-цифры (<code>high-band 4/6→0/6</code>, <code>spread 0.55→0.31</code>), не lexical
+        (<code>6/6→1/6</code>, <code>0.24→0.33</code>). Заодно wired <code>evalCaseId</code> для тем Vaccine и Prevalence.
+      </div>
+      <div class="note red" style="margin-bottom:0">
+        <strong>Вторая находка та же сессия: vaccine_effectiveness был оплачен, но не сохранён на диск.</strong>
+        Режим <code>--case</code> никогда не вызывал сохранение evidence — деньги потрачены, а UI показывал «no runs yet».
+        Починено (<code>save</code>-флаг, включается только при явном <code>--case</code>, чтобы full-suite прогон не
+        перезаписывал многопрогонные файлы), докуплен один бэкафилл-вызов (~$0.15), подтверждено вживую в браузере:
+        <strong>«1 runs · paid»</strong>. Бонус: v3 кэпит и vaccine (1/1→0/1) — в корпусе реально только одна vaccine-статья,
+        cap здесь корректен.
+      </div>
+    </div>
+
+    <!-- ===== ADR ===== -->
+    <h2 class="section" id="adr">Архитектурные решения (ADR) <span class="anchor">#adr</span></h2>
+    <div class="card">
+      <div class="note" style="margin-top:0;font-size:.82rem">
+        Фундамент <strong>ADR-001…007</strong> (aggregate root · generated views · evidence reference · immutability · branching ·
+        explainability-first · confidence v2) — <span class="chip c-ok">реализовано</span>. Источник правды по нумерации — файлы <code>docs/ADR/</code>.
+      </div>
+      <table>
+        <tr><th>ADR</th><th>О чём</th><th>Статус</th></tr>
+        <tr><td class="k">010</td><td>Execution Record &amp; Telemetry — span-tree прогона, cost/tokens как проекция</td><td><span class="chip c-ok">реализовано</span></td></tr>
+        <tr><td class="k">011</td><td>Challenge Taxonomy — Override vs Argued Re-evaluation</td><td><span class="chip c-part">Proposed</span></td></tr>
+        <tr><td class="k">013</td><td>Confidence Presentation Modes — показ уверенности как сменная проекция</td><td><span class="chip c-ok">реализовано</span></td></tr>
+        <tr><td class="k">014</td><td>Decision Normalization — свободный текст → DecisionSpec</td><td><span class="chip c-ok">реализовано (MVP)</span></td></tr>
+        <tr><td class="k">016</td><td>Decision Regression Lab — согласованность по перефразировкам; корневой блокер (retrieval-churn) устранён эмбеддингами, подтверждено вживую</td><td><span class="chip c-part">headless готов · собственный TestSuite/SuiteRun diff-UI отложен</span></td></tr>
+        <tr><td class="k">017</td><td>Intelligent Evidence Reasoning — ingestion · retrieval trace · реальный LLM · <strong>семантический EmbeddingRetriever</strong></td><td><span class="chip c-ok">реализовано + live</span></td></tr>
+        <tr><td class="k">018</td><td>Confidence Model v3 — группировка по документу, diminishing returns, single-source cap</td><td><span class="chip c-ok">реализовано + validated</span></td></tr>
+        <tr><td class="k">019</td><td>Controlled Regression Corpus — синтетический корпус (Meridian Dynamics), fact-anchor truth layer, dev/holdout split, 9 категорий-ловушек</td><td><span class="chip c-ok">MILESTONE 2026-07-04: dev 24/24 · holdout 8/8</span></td></tr>
+        <tr><td class="k">020</td><td>Verdict-relative evidence polarity — вердикт evidence судится относительно conclusion, а не позитивной гипотезы (чинит negative/false-premise crashes)</td><td><span class="chip c-ok">реализовано + validated live</span></td></tr>
+        <tr><td class="k">021</td><td>Reasoner-driven iterative retrieval — один ограниченный раунд follow-up, закрывает multi-hop</td><td><span class="chip c-ok">реализовано + validated live</span></td></tr>
+        <tr><td class="k">022</td><td>Confidence Model v4 — dedup производных источников, authority weighting, monotonic support (убран weak-cliff)</td><td><span class="chip c-ok">реализовано + validated live, default</span></td></tr>
+      </table>
+      <div class="note green" style="margin:.6rem 0 0;font-size:.82rem">
+        <strong>Read-only витрина <code>/lab</code> (2026-07-04):</strong> показывает milestone ADR-019–022 (baseline <code>adr022-gold9</code>) —
+        таблица кейсов с фильтрами + drill-down (question/verdict/evidence), holdout только агрегатом. Не путать с ADR-016's
+        <code>TestSuite</code>/<code>SuiteRun</code> (строка выше) — разные измерения под похожим названием, см. ADR-016 update 2026-07-04.
+      </div>
+      <div class="note green" style="margin:.6rem 0 0;font-size:.82rem">
+        <strong>Инвариант ADR-018:</strong> <em>Evidence volume must not be mistaken for independent corroboration.</em>
+        Работает и для кода, и для презентации продукта.
+      </div>
+    </div>
+
+    <!-- ===== DB ===== -->
+    <h2 class="section" id="db">Структура БД (PostgreSQL) <span class="anchor">#db</span></h2>
+    <div class="card">
+      <div class="note" style="margin-top:0;margin-bottom:0">
+        Агрегат <strong>Investigation</strong> хранится <strong>нормализованно</strong>:
+        <code>investigations · hypotheses · evidence · conclusions · conclusion_support</code> + каталог <code>evidence_sources</code> (ADR-003),
+        операционная <code>investigation_telemetry</code> (ADR-010), корпус <code>documents · chunks</code> и <code>retrieval_traces</code> (ADR-017).
+        Завершённое расследование неизменяемо (ADR-004) — записи только добавляются.
+        Миграции Alembic: <code>0001</code>…<code>0005</code> (агрегат + телеметрия) · <code>0006</code> documents/chunks · <code>0007</code> retrieval_traces · <code>0008</code> evidence-провенанс · <code>0009</code> chunks.embedding (семантический retrieval).
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>documents <span class="chip c-ok">ADR-017</span></h3>
+        <table>
+          <tr><th>Поле</th><th>Тип</th><th>Назначение</th></tr>
+          <tr><td class="k">id 🔑</td><td>str(64)</td><td>slug из имени + суффикс</td></tr>
+          <tr><td class="k">title</td><td>str(512)</td><td>название документа</td></tr>
+          <tr><td class="k">created_at</td><td>timestamptz</td><td>момент ingest</td></tr>
+        </table>
+        <div class="note" style="margin:.6rem 0 0;font-size:.8rem">Хранит: загруженный PDF. Чанки ссылаются по <code>document_id</code>.</div>
+      </div>
+      <div class="card">
+        <h3>chunks <span class="chip c-ok">ADR-017</span></h3>
+        <table>
+          <tr><th>Поле</th><th>Тип</th><th>Назначение</th></tr>
+          <tr><td class="k">id 🔑</td><td>str(128)</td><td><code>doc:page:position</code> детерминированный</td></tr>
+          <tr><td class="k">document_id</td><td>FK</td><td>к какому документу</td></tr>
+          <tr><td class="k">page / position</td><td>int</td><td>страница (1-based) и порядок</td></tr>
+          <tr><td class="k">text</td><td>text</td><td>текст чанка (для retrieval/reasoning)</td></tr>
+          <tr><td class="k">embedding</td><td>JSON·null</td><td>BGE-small вектор (миграция 0009); NULL до бэкфилла</td></tr>
+        </table>
+        <div class="note" style="margin:.6rem 0 0;font-size:.8rem">Хранит: текст + семантический вектор, который читают retrieval и reasoner. Вектор считается на ингесте, брутфорс-косинус на numpy.</div>
+      </div>
+      <div class="card">
+        <h3>retrieval_traces <span class="chip c-ok">ADR-017 · write-once</span></h3>
+        <table>
+          <tr><th>Поле</th><th>Тип</th><th>Назначение</th></tr>
+          <tr><td class="k">trace_id 🔑</td><td>str(64)</td><td>= id расследования/ветки</td></tr>
+          <tr><td class="k">question</td><td>text</td><td>текст запроса</td></tr>
+          <tr><td class="k">retrieval_strategy_version</td><td>str</td><td>какой retriever + версия</td></tr>
+          <tr><td class="k">candidates / selected</td><td>JSON</td><td>все скоренные чанки vs top-K</td></tr>
+          <tr><td class="k">created_at</td><td>timestamptz</td><td>момент прогона</td></tr>
+        </table>
+        <div class="note" style="margin:.6rem 0 0;font-size:.8rem">Хранит: «почему эта улика попала (или нет)». Кандидаты + отобранные — основа для сравнения прогонов (ADR-016).</div>
+      </div>
+      <div class="card">
+        <h3>conclusions <span class="chip c-ok">1:1</span></h3>
+        <table>
+          <tr><th>Поле</th><th>Тип</th><th>Назначение</th></tr>
+          <tr><td class="k">investigation_id 🔑</td><td>PK/FK</td><td>один вывод на расследование</td></tr>
+          <tr><td class="k">text</td><td>text</td><td>текст вывода</td></tr>
+          <tr><td class="k">confidence</td><td>float</td><td>уверенность 0..1 (из домена, не из LLM)</td></tr>
+          <tr><td class="k">confidence_model_version</td><td>str(32)</td><td>атрибуция (v2) — какая модель посчитала</td></tr>
+          <tr><td class="k">breakdown</td><td>JSON</td><td>разбор уверенности по вкладам</td></tr>
+        </table>
+        <div class="note" style="margin:.6rem 0 0;font-size:.8rem">Хранит: итог + объяснимую и атрибутируемую уверенность. LLM не задаёт число — его считает домен.</div>
+      </div>
+      <div class="card">
+        <h3>evidence <span class="chip c-ok">child</span></h3>
+        <table>
+          <tr><th>Поле</th><th>Тип</th><th>Назначение</th></tr>
+          <tr><td class="k">source_id</td><td>str</td><td>= chunk_id (сквозной ключ цепочки)</td></tr>
+          <tr><td class="k">document_id / page / chunk_id</td><td>str/int</td><td>провенанс до страницы PDF</td></tr>
+          <tr><td class="k">verdict / reason</td><td>str/text</td><td>accepted / rejected / contradicts + почему</td></tr>
+          <tr><td class="k">relevance / _rationale</td><td>float/text</td><td>релевантность 0..1 + «why?»</td></tr>
+          <tr><td class="k">hypothesis_id</td><td>str·null</td><td>какую гипотезу подкрепляет</td></tr>
+        </table>
+        <div class="note" style="margin:.6rem 0 0;font-size:.8rem">Хранит: оценку каждой улики. Ссылка на источник, не текст (ADR-003).</div>
+      </div>
+      <div class="card">
+        <h3>investigations + telemetry <span class="chip c-ok">ADR-001/004/010</span></h3>
+        <table>
+          <tr><th>Поле</th><th>Тип</th><th>Назначение</th></tr>
+          <tr><td class="k">id 🔑 / parent_id</td><td>str/FK</td><td>версия; parent = родитель-ветка</td></tr>
+          <tr><td class="k">question_text</td><td>text</td><td>бизнес-вопрос</td></tr>
+          <tr><td class="k">engine_version</td><td>str</td><td><code>llm-claude-opus-4-8-v1</code> — атрибуция модели</td></tr>
+          <tr><td class="k">*_tokens / cost_amount</td><td>int/float</td><td>реальные токены и оценка стоимости (rate card по модели: opus-4-8 $5/$25 за 1M; раньше был заглушка-$0)</td></tr>
+        </table>
+        <div class="note" style="margin:.6rem 0 0;font-size:.8rem">Хранит: версию расследования + операционный след (во что обошлось). Дерево = root + потомки по <code>parent_id</code>.</div>
+      </div>
+    </div>
+
+    <!-- ===== INTEGRATION ===== -->
+    <h2 class="section" id="integration">Насколько можно подключить к другому проекту <span class="anchor">#integration</span></h2>
+    <div class="card">
+      <div class="bar-row"><div class="bar-top"><span class="lbl">Готовность к интеграции</span><span class="pct">~55%</span></div><div class="track"><div class="fill amber" style="width:55%"></div></div></div>
+      <div class="note" style="margin-bottom:.5rem">
+        <strong>Да, подключается</strong> — система строится на портах и слоях DDD, поэтому внешний мир цепляется через швы, а не врастает в ядро.
+      </div>
+      <table>
+        <tr><th>Способ</th><th>Что значит / как</th><th>Сейчас</th></tr>
+        <tr>
+          <td class="k">1. Другой проект ВЫЗЫВАЕТ DecisionAI</td>
+          <td>REST есть: <code>POST /api/investigations</code>, <code>/challenge</code>, <code>/documents</code>, <code>GET /tree</code>. Для прода: async + auth + <code>external_ref</code>.</td>
+          <td><span class="chip c-part">частично</span></td>
+        </tr>
+        <tr>
+          <td class="k">2. DecisionAI ЧИТАЕТ данные другой системы</td>
+          <td>Загрузка документов уже работает (<code>POST /documents</code>). Retriever за портом <strong>уже переключён на эмбеддинги</strong> (BGE-small); можно заменить на vector-БД / внешний RAG новой реализацией порта.</td>
+          <td><span class="chip c-ok">реализовано</span></td>
+        </tr>
+        <tr>
+          <td class="k">3. ТЕСТировать решения против реальности</td>
+          <td>Benchmark + <code>Outcome</code> + Regression Lab (ADR-016). Машинерия калибровки готова — нужны реальные кейсы и хранилище исходов.</td>
+          <td><span class="chip c-part">основа готова</span></td>
+        </tr>
+      </table>
+      <div class="note green" style="margin-bottom:0">
+        <strong>Как цеплять:</strong> модель меняется через <code>.env</code> (<code>DECISIONAI_LLM_MODEL</code>); провайдера (Claude/OpenAI/…) —
+        новой реализацией порта <code>ReasoningEngine</code>; retriever — реализацией порта <code>Retriever</code>. Домен не трогается.
+      </div>
+    </div>
+
+    <!-- ===== RUN ===== -->
+    <h2 class="section" id="run">Как запустить и проверить локально <span class="anchor">#run</span></h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Backend</h3>
+        <div class="mono">
+          <span class="c"># self-serve: .\scripts\dev-start.ps1  (или dev-control.ps1 — браузер Start/Stop)</span><br/>
+          docker start decisionai-verify <span class="c"># Postgres :5544</span><br/>
+          cd backend<br/>
+          .\.venv\Scripts\alembic.exe upgrade head<br/>
+          .\.venv\Scripts\uvicorn.exe app.main:app --port 8000 <span class="c"># без --reload: зомби-сокеты на Windows</span><br/>
+          <span class="c"># .env: engine=llm + ANTHROPIC_API_KEY + DECISIONAI_RETRIEVER=embedding</span><br/>
+          <span class="c"># эмбеддинги: python -m scripts.ingest_corpus ../data-sources-pdf/COVID</span><br/>
+          <span class="c"># тесты:</span> pytest tests --ignore=tests/eval -q <span class="c"># unit/integration, $0</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Загрузка PDF и вопрос</h3>
+        <div class="mono">
+          <span class="c"># загрузить документ</span><br/>
+          curl.exe -F "file=@doc.pdf" http://localhost:8000/api/documents<br/>
+          <span class="c"># задать вопрос (ПО-АНГЛИЙСКИ, через Python UTF-8)</span><br/>
+          POST /api/investigations {"question": "..."}<br/>
+          <span class="c"># uvicorn — строго из backend/ (иначе .env не найдётся)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STATUS ===== -->
+    <h2 class="section" id="status">Текущий статус (последний прогон) <span class="anchor">#status</span></h2>
+    <div class="card">
+      <span class="chip c-ok">pytest зелёный: 67 passed · 1 skipped (`pytest tests --ignore=tests/eval`)</span>
+      <span class="chip c-ok">Phase 5 live-verified</span>
+      <span class="chip c-ok">Opus 4.8 подключён</span>
+      <span class="chip c-ok">живая БД: 18 PDF / 1606 чанков (все с эмбеддингами)</span>
+      <span class="chip c-ok">multi-doc reasoning</span>
+      <span class="chip c-ok">retrieval trace персистится</span>
+      <span class="chip c-ok">ConfidenceModel v4 (default) · ADR-022</span>
+      <span class="chip c-ok">v3 before/after: variants 8/8→0/8 · factual →6/8</span>
+      <span class="chip c-ok">retriever: EmbeddingRetriever (BGE-small, default) · миграция 0009</span>
+      <span class="chip c-ok">embeddings before/after: factual 0.42→0.00 · variants честно НЕ падает (v3 cap) · vaccine recall ✓</span>
+      <span class="chip c-ok">eval-suite: L1–2 CI · L3 live · record/replay</span>
+      <span class="chip c-ok">frontend проверен: v3 в UI · провенанс · гипотезы</span>
+      <span class="chip c-ok">ADR-019–022 MILESTONE 2026-07-04: dev 24/24 · holdout 8/8 · baseline adr022-gold9</span>
+      <span class="chip c-ok">/lab витрина: read-only, читает записанные JSON, $0, без LLM</span>
+      <span class="chip c-ok">self-serve dev tooling: scripts/dev-start.ps1 · dev-control.ps1 (браузер Start/Stop)</span>
+    </div>
+
+    <p style="color:var(--dim);font-size:.78rem;margin-top:1.5rem">Личный дашборд прогресса. Обновляется вручную. Источник правды по фазам — <code>docs/Roadmap.md</code>, по решениям — <code>docs/ADR/</code>.</p>
+  </main>
+</div>
+
+<script>
+  // Scrollspy: подсветка активного пункта меню
+  const links = [...document.querySelectorAll('.nav a')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const targets = [...map.keys()].map(id => document.getElementById(id)).filter(Boolean);
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(a => a.classList.remove('active'));
+        const a = map.get(e.target.id);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px', threshold: 0 });
+  targets.forEach(t => obs.observe(t));
+</script>
+
+</body>
+</html>

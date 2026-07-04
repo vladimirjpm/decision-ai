@@ -1,0 +1,26 @@
+{
+  "purpose": "ADR-023 Phase 1 diagnostics — prompt fix 3 (active-contradiction-over-silence priority)",
+  "case_id": "fp-002",
+  "recorded_at": "20260704T111503Z",
+  "question": "By how much did Meridian's revenue decline in the first quarter of 2026?",
+  "config": {
+    "model": "claude-opus-4-8",
+    "effort": "high",
+    "max_tokens": 8000,
+    "confidence_model_version": "v4",
+    "retriever": "embedding",
+    "top_k": 8,
+    "followup_queries_max": 3,
+    "followup_top_k": 4
+  },
+  "prompt_versions": {
+    "system_prompt_sha256": "16dd897a9bfc19d7fd78dededa8147230c08ea9855c52f30135c829134ec6849",
+    "llm_prompt_py_sha256": "88634dace155ad3a5c07f5a1ad58229c7c3e8780726787ea04ef80ed40c1b710"
+  },
+  "outcome": {
+    "status": "exception",
+    "exception": "OverloadedError: Error code: 529 - {'type': 'error', 'error': {'type': 'overloaded_error', 'message': 'Overloaded'}, 'request_id': 'req_011CcgvVnoNP8YuqBfeybmmK'}"
+  },
+  "llm_calls_parsed": [],
+  "llm_calls_raw": []
+}

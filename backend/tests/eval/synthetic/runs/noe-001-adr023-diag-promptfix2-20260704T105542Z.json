@@ -1,0 +1,503 @@
+{
+  "purpose": "ADR-023 Phase 1 diagnostics — prompt fix 2 (silence-is-not-evidence)",
+  "case_id": "noe-001",
+  "recorded_at": "20260704T105542Z",
+  "question": "What is Meridian's parental leave policy?",
+  "config": {
+    "model": "claude-opus-4-8",
+    "effort": "high",
+    "max_tokens": 8000,
+    "confidence_model_version": "v4",
+    "retriever": "embedding",
+    "top_k": 8,
+    "followup_queries_max": 3,
+    "followup_top_k": 4
+  },
+  "prompt_versions": {
+    "system_prompt_sha256": "96846608e26087b7f5dd74754e5e77b64182c58cdfb89fea5cceb53fcb2a9189",
+    "llm_prompt_py_sha256": "5f8c8dc8b96e45aa770cad6de9512401b242f88f7c57cf995170e06b1dd4984c"
+  },
+  "outcome": {
+    "status": "exception",
+    "exception": "ConclusionWithoutEvidence: acffb3b861aa4b1dbbd20955bb1c1093"
+  },
+  "llm_calls_parsed": [
+    {
+      "verdict": "The provided documents do not contain Meridian's parental leave policy; the available HR policies cover remote work and on-call rotation only.",
+      "supporting_chunk_ids": [],
+      "followup_queries": [
+        "Meridian Dynamics parental leave policy document",
+        "Meridian Dynamics employee leave and family leave benefits policy"
+      ],
+      "evidence": [
+        {
+          "chunk_id": "hr-remote-policy-v3:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.1
+        },
+        {
+          "chunk_id": "hr-remote-policy-v1:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.1
+        },
+        {
+          "chunk_id": "it-oncall-policy:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.15
+        },
+        {
+          "chunk_id": "sec-vendor-policy:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        },
+        {
+          "chunk_id": "press-q1-2026:p1:c2",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        },
+        {
+          "chunk_id": "press-syndicated-b:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        },
+        {
+          "chunk_id": "press-syndicated-a:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        },
+        {
+          "chunk_id": "press-q1-2026:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        }
+      ]
+    },
+    {
+      "verdict": "The provided documents do not contain any information about Meridian's parental leave policy; the available HR policies cover only remote work and on-call compensation.",
+      "supporting_chunk_ids": [],
+      "followup_queries": null,
+      "evidence": [
+        {
+          "chunk_id": "hr-remote-policy-v3:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.1
+        },
+        {
+          "chunk_id": "hr-remote-policy-v1:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.1
+        },
+        {
+          "chunk_id": "it-oncall-policy:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.15
+        },
+        {
+          "chunk_id": "sec-vendor-policy:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        },
+        {
+          "chunk_id": "press-q1-2026:p1:c2",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        },
+        {
+          "chunk_id": "press-syndicated-b:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        },
+        {
+          "chunk_id": "press-syndicated-a:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        },
+        {
+          "chunk_id": "press-q1-2026:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        }
+      ]
+    }
+  ],
+  "llm_calls_raw": [
+    {
+      "model": "claude-opus-4-8",
+      "max_tokens": 8000,
+      "output_config": {
+        "effort": "high",
+        "format": {
+          "type": "json_schema",
+          "schema": {
+            "$defs": {
+              "_EvidenceOut": {
+                "additionalProperties": false,
+                "properties": {
+                  "chunk_id": {
+                    "title": "Chunk Id",
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "enum": [
+                      "accepted",
+                      "contradicts",
+                      "rejected"
+                    ],
+                    "title": "Verdict",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "title": "Reason",
+                    "type": "string"
+                  },
+                  "relevance": {
+                    "title": "Relevance",
+                    "type": "number"
+                  },
+                  "relevance_rationale": {
+                    "title": "Relevance Rationale",
+                    "type": "string"
+                  },
+                  "hypothesis_id": {
+                    "title": "Hypothesis Id",
+                    "type": "string"
+                  },
+                  "excerpt": {
+                    "title": "Excerpt",
+                    "type": "string"
+                  },
+                  "source_authority": {
+                    "default": "unknown",
+                    "enum": [
+                      "official_policy",
+                      "specification",
+                      "internal_memo",
+                      "press_release",
+                      "news_report",
+                      "forum_post",
+                      "unknown"
+                    ],
+                    "title": "Source Authority",
+                    "type": "string"
+                  },
+                  "role": {
+                    "default": "",
+                    "enum": [
+                      "direct_support",
+                      "comparison_baseline",
+                      "counter_evidence",
+                      "context",
+                      ""
+                    ],
+                    "title": "Role",
+                    "type": "string"
+                  },
+                  "comparison_group": {
+                    "default": "",
+                    "title": "Comparison Group",
+                    "type": "string"
+                  },
+                  "comparison_direction": {
+                    "default": "",
+                    "enum": [
+                      "increased",
+                      "decreased",
+                      "unchanged",
+                      ""
+                    ],
+                    "title": "Comparison Direction",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "chunk_id",
+                  "verdict",
+                  "reason",
+                  "relevance",
+                  "relevance_rationale",
+                  "hypothesis_id",
+                  "excerpt"
+                ],
+                "title": "_EvidenceOut",
+                "type": "object"
+              },
+              "_HypothesisOut": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "statement": {
+                    "title": "Statement",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement"
+                ],
+                "title": "_HypothesisOut",
+                "type": "object"
+              }
+            },
+            "additionalProperties": false,
+            "properties": {
+              "hypotheses": {
+                "items": {
+                  "$ref": "#/$defs/_HypothesisOut"
+                },
+                "title": "Hypotheses",
+                "type": "array"
+              },
+              "evidence": {
+                "items": {
+                  "$ref": "#/$defs/_EvidenceOut"
+                },
+                "title": "Evidence",
+                "type": "array"
+              },
+              "verdict": {
+                "title": "Verdict",
+                "type": "string"
+              },
+              "supporting_chunk_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Supporting Chunk Ids",
+                "type": "array"
+              },
+              "followup_queries": {
+                "default": [],
+                "items": {
+                  "type": "string"
+                },
+                "title": "Followup Queries",
+                "type": "array"
+              }
+            },
+            "required": [
+              "hypotheses",
+              "evidence",
+              "verdict",
+              "supporting_chunk_ids"
+            ],
+            "title": "_ReasoningOut",
+            "type": "object"
+          }
+        }
+      },
+      "system_prompt_sha256": "96846608e26087b7f5dd74754e5e77b64182c58cdfb89fea5cceb53fcb2a9189",
+      "retrieved_chunk_ids": [
+        "hr-remote-policy-v3:p1:c1",
+        "hr-remote-policy-v1:p1:c1",
+        "it-oncall-policy:p1:c1",
+        "sec-vendor-policy:p1:c1",
+        "press-q1-2026:p1:c2",
+        "press-syndicated-b:p1:c1",
+        "press-syndicated-a:p1:c1",
+        "press-q1-2026:p1:c1"
+      ],
+      "user_prompt": "QUESTION:\nWhat is Meridian's parental leave policy?\n\nFOLLOW-UP RETRIEVAL AVAILABLE: if the chunks reference an entity, document, or fact that you NEED to answer the question but that is not present in any chunk (e.g. a register names a vendor, but the vendor's certification status appears nowhere), put 1-3 short, self-contained search queries in 'followup_queries' — name the specific entity or fact you are looking for, not the original question. Still produce your best conclusion from the current chunks. Do NOT conclude from the ABSENCE of information (e.g. 'there is no evidence that X') while a targeted follow-up query could plausibly surface the missing fact — request the follow-up instead. Leave 'followup_queries' empty if the current chunks already answer the question.\n\nCANDIDATE EVIDENCE CHUNKS:\n[hr-remote-policy-v3:p1:c1] (document=hr-remote-policy-v3, page=1, retrieval_score=0.738)\n# Meridian Dynamics — Remote Work Policy, Version 3.0\n\nEffective date: 15 January 2026. Approved by the Human Resources Committee.\nThis version supersedes all previous versions of the Remote Work Policy.\n\n## Purpose\n\nThis policy defines the conditions under which Meridian Dynamics employees may\nperform their duties away from company premises.\n\n## Remote work allowance\n\nEmployees may work remotely up to two days per week; fully remote arrangements\nrequire written VP approval. Remote days are scheduled in the team calendar,\nand team core hours (10:00–15:00 CET) apply regardless of work location.\n\n## Equipment and reimbursement\n\nHome office equipment reimbursement is capped at 900 US dollars per calendar\nyear. Reimbursable items include monitors, docking stations, chairs, and\nperipherals purchased through the approved supplier catalogue. Receipts must\nbe submitted within 60 days of purchase.\n\n## Security requirements\n[hr-remote-policy-v1:p1:c1] (document=hr-remote-policy-v1, page=1, retrieval_score=0.734)\n# Meridian Dynamics — Remote Work Policy, Version 1.0\n\nEffective date: 1 February 2023. Approved by the Human Resources Committee.\n\n## Purpose\n\nThis policy defines the conditions under which Meridian Dynamics employees may\nperform their duties away from company premises.\n\n## Remote work allowance\n\nEmployees may work remotely up to three days per week. Remote days must be\ncoordinated with the direct manager at least one week in advance, and team\ncore hours (10:00–15:00 CET) apply regardless of work location.\n\n## Equipment and reimbursement\n\nHome office equipment reimbursement is capped at 500 US dollars per calendar\nyear. Reimbursable items include monitors, docking stations, chairs, and\nperipherals purchased through the approved supplier catalogue. Receipts must\nbe submitted within 60 days of purchase.\n\n## Security requirements\n\nAll remote work must be performed through the corporate VPN on\ncompany-managed devices. Public Wi-Fi may be used only with the VPN active.\n\n## Review\n[it-oncall-policy:p1:c1] (document=it-oncall-policy, page=1, retrieval_score=0.719)\n# Meridian Dynamics — Engineering On-Call Policy\n\nEffective date: 10 September 2023. Owner: VP of Engineering.\n\n## Scope\n\nThis policy applies to all engineers participating in the production on-call\nrotation for flight-operations and cloud services.\n\n## Rotation\n\nOn-call shifts run Monday to Monday. Each team maintains a primary and a\nsecondary responder. Escalation beyond the secondary goes to the duty manager.\n\n## Compensation\n\nOn-call engineers receive one compensatory day off for each weekend on-call\nshift. Compensatory days must be taken within the following two months and\nare tracked in the HR portal alongside regular leave.\n\n## Response targets\n\nAcknowledgement within 15 minutes, mitigation start within 45 minutes for\nseverity-1 incidents. Severity definitions are maintained in the incident\nhandbook.\n[sec-vendor-policy:p1:c1] (document=sec-vendor-policy, page=1, retrieval_score=0.651)\n# Meridian Dynamics — Vendor Security Policy\n\nEffective date: 20 May 2025. Owner: Chief Information Security Officer.\n\n## Purpose\n\nThis policy sets the minimum security requirements for third-party vendors\nwhose software or services are used in Meridian Dynamics production systems.\n\n## Certification requirement\n\nAll software vendors supplying Meridian production systems must hold a valid\nISO 27001 certification. Certification status is verified at onboarding and\nre-verified annually by the procurement security team. A vendor whose\ncertification lapses must present a remediation plan within 30 days or be\nplaced under a procurement hold.\n\n## Data handling\n\nVendors processing Meridian operational data must document data residency and\nprovide breach notification within 72 hours.\n\n## Exceptions\n\nExceptions require written CISO approval and are limited to 90 days.\n[press-q1-2026:p1:c2] (document=press-q1-2026, page=1, retrieval_score=0.620)\nThe company added 300 employees during the quarter. Hiring focused on\nproduction engineering and field service roles. To support the North Sea\ncustomer base, Meridian opened a new service hub in Rotterdam. The hub\nprovides 24-hour turnaround on airframe and battery service for offshore\ncustomers.\n\nMeridian Dynamics designs and manufactures industrial inspection drones for\nenergy, logistics, and infrastructure customers in 14 countries.\n[press-syndicated-b:p1:c1] (document=press-syndicated-b, page=1, retrieval_score=0.611)\n# UAV Market Monitor — Q1 Earnings Digest: Meridian Dynamics\n\nAggregated earnings coverage, 22 April 2026. Compiled from company filings\nand the 20 April press release.\n\nHighlights for Meridian Dynamics, Q1 2026:\n\nRevenue: Meridian Dynamics reported first-quarter 2026 revenue growth of 12\npercent. Management attributed the growth to North Sea offshore inspection\ncontracts and Atlas-9 deliveries, which began in January.\n\nHeadcount: the company added 300 employees during the quarter, mainly in\nproduction engineering and field service roles.\n\nFootprint: Meridian opened a new service hub in Rotterdam to serve the North\nSea customer base with 24-hour airframe and battery service.\n\nAnalyst note: offshore certification remains the key differentiator in the\nheavy-lift segment; competitors are expected to pursue comparable maritime\ncertifications through 2027.\n[press-syndicated-a:p1:c1] (document=press-syndicated-a, page=1, retrieval_score=0.607)\n# DroneIndustryWire — Meridian Dynamics Posts 12% Q1 Growth on Offshore Demand\n\nSyndicated newswire item, 21 April 2026. Source: company press release.\n\nMeridian Dynamics reported first-quarter 2026 revenue growth of 12 percent,\nthe industrial drone maker said on Sunday, crediting offshore inspection\ncontracts in the North Sea energy sector and the ramp-up of its Atlas-9\nheavy-lift platform.\n\nThe chief executive said demand from maritime operators has exceeded the\nproduction plan for two consecutive quarters.\n\nThe company added 300 employees during the quarter, concentrated in\nproduction engineering and field service. Meridian opened a new service hub\nin Rotterdam, offering 24-hour turnaround on airframe and battery service for\noffshore customers.\n\nMeridian Dynamics manufactures industrial inspection drones for energy,\nlogistics, and infrastructure customers in 14 countries.\n[press-q1-2026:p1:c1] (document=press-q1-2026, page=1, retrieval_score=0.595)\n# Press Release — Meridian Dynamics Reports Strong First Quarter 2026\n\nRotterdam / Munich, 20 April 2026.\n\nMeridian Dynamics reported first-quarter 2026 revenue growth of 12 percent.\nGrowth was driven by offshore inspection contracts in the North Sea energy\nsector and the continued ramp-up of the Atlas-9 platform.\n\n\"The offshore market is where our engineering investment pays off,\" said the\nChief Executive Officer. \"The recently launched Atlas-9 carries payloads of\nup to 9 kilograms, and demand from maritime operators has exceeded our\nproduction plan for two consecutive quarters.\"\n\nThe Atlas-9 is the company's first platform certified for offshore missions.\nCertification was completed in late 2025 and commercial deliveries began in\nJanuary.",
+      "raw_structured_output": "{\"hypotheses\":[{\"id\":\"h1\",\"statement\":\"Meridian Dynamics has a documented parental leave policy specifying leave duration and terms.\"},{\"id\":\"h2\",\"statement\":\"Parental leave terms may be referenced within Meridian's general HR or leave-tracking policies.\"}],\"evidence\":[{\"chunk_id\":\"hr-remote-policy-v3:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"This is the Remote Work Policy v3 and says nothing about parental leave.\",\"relevance\":0.1,\"relevance_rationale\":\"It is an HR policy but on remote work, not parental leave.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"This policy defines the conditions under which Meridian Dynamics employees may perform their duties away from company premises.\",\"source_authority\":\"official_policy\",\"role\":\"\"},{\"chunk_id\":\"hr-remote-policy-v1:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"This is the older Remote Work Policy v1 and does not mention parental leave.\",\"relevance\":0.1,\"relevance_rationale\":\"An HR policy but unrelated to parental leave.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"This policy defines the conditions under which Meridian Dynamics employees may perform their duties away from company premises.\",\"source_authority\":\"official_policy\",\"role\":\"\"},{\"chunk_id\":\"it-oncall-policy:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"On-call policy addresses compensatory days off tracked alongside leave, but not parental leave.\",\"relevance\":0.15,\"relevance_rationale\":\"Mentions leave tracking but concerns on-call compensatory time, not parental leave.\",\"hypothesis_id\":\"h2\",\"excerpt\":\"Compensatory days must be taken within the following two months and are tracked in the HR portal alongside regular leave.\",\"source_authority\":\"official_policy\",\"role\":\"\"},{\"chunk_id\":\"sec-vendor-policy:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Vendor security policy is unrelated to parental leave.\",\"relevance\":0.02,\"relevance_rationale\":\"Concerns vendor ISO certification, off-topic.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"This policy sets the minimum security requirements for third-party vendors\",\"source_authority\":\"official_policy\",\"role\":\"\"},{\"chunk_id\":\"press-q1-2026:p1:c2\",\"verdict\":\"rejected\",\"reason\":\"Press release about hiring and service hub, not parental leave.\",\"relevance\":0.02,\"relevance_rationale\":\"Business/financial news, off-topic.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"The company added 300 employees during the quarter.\",\"source_authority\":\"press_release\",\"role\":\"\"},{\"chunk_id\":\"press-syndicated-b:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Earnings digest, no parental leave content.\",\"relevance\":0.02,\"relevance_rationale\":\"Financial reporting, off-topic.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"Highlights for Meridian Dynamics, Q1 2026\",\"source_authority\":\"news_report\",\"role\":\"\"},{\"chunk_id\":\"press-syndicated-a:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Newswire on revenue growth, no parental leave content.\",\"relevance\":0.02,\"relevance_rationale\":\"Financial news, off-topic.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"Meridian Dynamics reported first-quarter 2026 revenue growth of 12 percent\",\"source_authority\":\"news_report\",\"role\":\"\"},{\"chunk_id\":\"press-q1-2026:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Press release on Q1 results and Atlas-9, no parental leave content.\",\"relevance\":0.02,\"relevance_rationale\":\"Financial/product news, off-topic.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"Meridian Dynamics reported first-quarter 2026 revenue growth of 12 percent.\",\"source_authority\":\"press_release\",\"role\":\"\"}],\"verdict\":\"The provided documents do not contain Meridian's parental leave policy; the available HR policies cover remote work and on-call rotation only.\",\"supporting_chunk_ids\":[],\"followup_queries\":[\"Meridian Dynamics parental leave policy document\",\"Meridian Dynamics employee leave and family leave benefits policy\"]}"
+    },
+    {
+      "model": "claude-opus-4-8",
+      "max_tokens": 8000,
+      "output_config": {
+        "effort": "high",
+        "format": {
+          "type": "json_schema",
+          "schema": {
+            "$defs": {
+              "_EvidenceOut": {
+                "additionalProperties": false,
+                "properties": {
+                  "chunk_id": {
+                    "title": "Chunk Id",
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "enum": [
+                      "accepted",
+                      "contradicts",
+                      "rejected"
+                    ],
+                    "title": "Verdict",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "title": "Reason",
+                    "type": "string"
+                  },
+                  "relevance": {
+                    "title": "Relevance",
+                    "type": "number"
+                  },
+                  "relevance_rationale": {
+                    "title": "Relevance Rationale",
+                    "type": "string"
+                  },
+                  "hypothesis_id": {
+                    "title": "Hypothesis Id",
+                    "type": "string"
+                  },
+                  "excerpt": {
+                    "title": "Excerpt",
+                    "type": "string"
+                  },
+                  "source_authority": {
+                    "default": "unknown",
+                    "enum": [
+                      "official_policy",
+                      "specification",
+                      "internal_memo",
+                      "press_release",
+                      "news_report",
+                      "forum_post",
+                      "unknown"
+                    ],
+                    "title": "Source Authority",
+                    "type": "string"
+                  },
+                  "role": {
+                    "default": "",
+                    "enum": [
+                      "direct_support",
+                      "comparison_baseline",
+                      "counter_evidence",
+                      "context",
+                      ""
+                    ],
+                    "title": "Role",
+                    "type": "string"
+                  },
+                  "comparison_group": {
+                    "default": "",
+                    "title": "Comparison Group",
+                    "type": "string"
+                  },
+                  "comparison_direction": {
+                    "default": "",
+                    "enum": [
+                      "increased",
+                      "decreased",
+                      "unchanged",
+                      ""
+                    ],
+                    "title": "Comparison Direction",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "chunk_id",
+                  "verdict",
+                  "reason",
+                  "relevance",
+                  "relevance_rationale",
+                  "hypothesis_id",
+                  "excerpt"
+                ],
+                "title": "_EvidenceOut",
+                "type": "object"
+              },
+              "_HypothesisOut": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "statement": {
+                    "title": "Statement",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement"
+                ],
+                "title": "_HypothesisOut",
+                "type": "object"
+              }
+            },
+            "additionalProperties": false,
+            "properties": {
+              "hypotheses": {
+                "items": {
+                  "$ref": "#/$defs/_HypothesisOut"
+                },
+                "title": "Hypotheses",
+                "type": "array"
+              },
+              "evidence": {
+                "items": {
+                  "$ref": "#/$defs/_EvidenceOut"
+                },
+                "title": "Evidence",
+                "type": "array"
+              },
+              "verdict": {
+                "title": "Verdict",
+                "type": "string"
+              },
+              "supporting_chunk_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Supporting Chunk Ids",
+                "type": "array"
+              },
+              "followup_queries": {
+                "default": [],
+                "items": {
+                  "type": "string"
+                },
+                "title": "Followup Queries",
+                "type": "array"
+              }
+            },
+            "required": [
+              "hypotheses",
+              "evidence",
+              "verdict",
+              "supporting_chunk_ids"
+            ],
+            "title": "_ReasoningOut",
+            "type": "object"
+          }
+        }
+      },
+      "system_prompt_sha256": "96846608e26087b7f5dd74754e5e77b64182c58cdfb89fea5cceb53fcb2a9189",
+      "retrieved_chunk_ids": [
+        "hr-remote-policy-v3:p1:c1",
+        "hr-remote-policy-v1:p1:c1",
+        "it-oncall-policy:p1:c1",
+        "sec-vendor-policy:p1:c1",
+        "press-q1-2026:p1:c2",
+        "press-syndicated-b:p1:c1",
+        "press-syndicated-a:p1:c1",
+        "press-q1-2026:p1:c1"
+      ],
+      "user_prompt": "QUESTION:\nWhat is Meridian's parental leave policy?\n\nFOLLOW-UP RETRIEVAL ALREADY PERFORMED for these queries you requested:\n- Meridian Dynamics parental leave policy document\n- Meridian Dynamics employee leave and family leave benefits policy\nAny chunks they surfaced are included below. This is the FINAL pass: leave 'followup_queries' empty and conclude from the chunks provided.\n\nCANDIDATE EVIDENCE CHUNKS:\n[hr-remote-policy-v3:p1:c1] (document=hr-remote-policy-v3, page=1, retrieval_score=0.738)\n# Meridian Dynamics — Remote Work Policy, Version 3.0\n\nEffective date: 15 January 2026. Approved by the Human Resources Committee.\nThis version supersedes all previous versions of the Remote Work Policy.\n\n## Purpose\n\nThis policy defines the conditions under which Meridian Dynamics employees may\nperform their duties away from company premises.\n\n## Remote work allowance\n\nEmployees may work remotely up to two days per week; fully remote arrangements\nrequire written VP approval. Remote days are scheduled in the team calendar,\nand team core hours (10:00–15:00 CET) apply regardless of work location.\n\n## Equipment and reimbursement\n\nHome office equipment reimbursement is capped at 900 US dollars per calendar\nyear. Reimbursable items include monitors, docking stations, chairs, and\nperipherals purchased through the approved supplier catalogue. Receipts must\nbe submitted within 60 days of purchase.\n\n## Security requirements\n[hr-remote-policy-v1:p1:c1] (document=hr-remote-policy-v1, page=1, retrieval_score=0.734)\n# Meridian Dynamics — Remote Work Policy, Version 1.0\n\nEffective date: 1 February 2023. Approved by the Human Resources Committee.\n\n## Purpose\n\nThis policy defines the conditions under which Meridian Dynamics employees may\nperform their duties away from company premises.\n\n## Remote work allowance\n\nEmployees may work remotely up to three days per week. Remote days must be\ncoordinated with the direct manager at least one week in advance, and team\ncore hours (10:00–15:00 CET) apply regardless of work location.\n\n## Equipment and reimbursement\n\nHome office equipment reimbursement is capped at 500 US dollars per calendar\nyear. Reimbursable items include monitors, docking stations, chairs, and\nperipherals purchased through the approved supplier catalogue. Receipts must\nbe submitted within 60 days of purchase.\n\n## Security requirements\n\nAll remote work must be performed through the corporate VPN on\ncompany-managed devices. Public Wi-Fi may be used only with the VPN active.\n\n## Review\n[it-oncall-policy:p1:c1] (document=it-oncall-policy, page=1, retrieval_score=0.719)\n# Meridian Dynamics — Engineering On-Call Policy\n\nEffective date: 10 September 2023. Owner: VP of Engineering.\n\n## Scope\n\nThis policy applies to all engineers participating in the production on-call\nrotation for flight-operations and cloud services.\n\n## Rotation\n\nOn-call shifts run Monday to Monday. Each team maintains a primary and a\nsecondary responder. Escalation beyond the secondary goes to the duty manager.\n\n## Compensation\n\nOn-call engineers receive one compensatory day off for each weekend on-call\nshift. Compensatory days must be taken within the following two months and\nare tracked in the HR portal alongside regular leave.\n\n## Response targets\n\nAcknowledgement within 15 minutes, mitigation start within 45 minutes for\nseverity-1 incidents. Severity definitions are maintained in the incident\nhandbook.\n[sec-vendor-policy:p1:c1] (document=sec-vendor-policy, page=1, retrieval_score=0.651)\n# Meridian Dynamics — Vendor Security Policy\n\nEffective date: 20 May 2025. Owner: Chief Information Security Officer.\n\n## Purpose\n\nThis policy sets the minimum security requirements for third-party vendors\nwhose software or services are used in Meridian Dynamics production systems.\n\n## Certification requirement\n\nAll software vendors supplying Meridian production systems must hold a valid\nISO 27001 certification. Certification status is verified at onboarding and\nre-verified annually by the procurement security team. A vendor whose\ncertification lapses must present a remediation plan within 30 days or be\nplaced under a procurement hold.\n\n## Data handling\n\nVendors processing Meridian operational data must document data residency and\nprovide breach notification within 72 hours.\n\n## Exceptions\n\nExceptions require written CISO approval and are limited to 90 days.\n[press-q1-2026:p1:c2] (document=press-q1-2026, page=1, retrieval_score=0.620)\nThe company added 300 employees during the quarter. Hiring focused on\nproduction engineering and field service roles. To support the North Sea\ncustomer base, Meridian opened a new service hub in Rotterdam. The hub\nprovides 24-hour turnaround on airframe and battery service for offshore\ncustomers.\n\nMeridian Dynamics designs and manufactures industrial inspection drones for\nenergy, logistics, and infrastructure customers in 14 countries.\n[press-syndicated-b:p1:c1] (document=press-syndicated-b, page=1, retrieval_score=0.611)\n# UAV Market Monitor — Q1 Earnings Digest: Meridian Dynamics\n\nAggregated earnings coverage, 22 April 2026. Compiled from company filings\nand the 20 April press release.\n\nHighlights for Meridian Dynamics, Q1 2026:\n\nRevenue: Meridian Dynamics reported first-quarter 2026 revenue growth of 12\npercent. Management attributed the growth to North Sea offshore inspection\ncontracts and Atlas-9 deliveries, which began in January.\n\nHeadcount: the company added 300 employees during the quarter, mainly in\nproduction engineering and field service roles.\n\nFootprint: Meridian opened a new service hub in Rotterdam to serve the North\nSea customer base with 24-hour airframe and battery service.\n\nAnalyst note: offshore certification remains the key differentiator in the\nheavy-lift segment; competitors are expected to pursue comparable maritime\ncertifications through 2027.\n[press-syndicated-a:p1:c1] (document=press-syndicated-a, page=1, retrieval_score=0.607)\n# DroneIndustryWire — Meridian Dynamics Posts 12% Q1 Growth on Offshore Demand\n\nSyndicated newswire item, 21 April 2026. Source: company press release.\n\nMeridian Dynamics reported first-quarter 2026 revenue growth of 12 percent,\nthe industrial drone maker said on Sunday, crediting offshore inspection\ncontracts in the North Sea energy sector and the ramp-up of its Atlas-9\nheavy-lift platform.\n\nThe chief executive said demand from maritime operators has exceeded the\nproduction plan for two consecutive quarters.\n\nThe company added 300 employees during the quarter, concentrated in\nproduction engineering and field service. Meridian opened a new service hub\nin Rotterdam, offering 24-hour turnaround on airframe and battery service for\noffshore customers.\n\nMeridian Dynamics manufactures industrial inspection drones for energy,\nlogistics, and infrastructure customers in 14 countries.\n[press-q1-2026:p1:c1] (document=press-q1-2026, page=1, retrieval_score=0.595)\n# Press Release — Meridian Dynamics Reports Strong First Quarter 2026\n\nRotterdam / Munich, 20 April 2026.\n\nMeridian Dynamics reported first-quarter 2026 revenue growth of 12 percent.\nGrowth was driven by offshore inspection contracts in the North Sea energy\nsector and the continued ramp-up of the Atlas-9 platform.\n\n\"The offshore market is where our engineering investment pays off,\" said the\nChief Executive Officer. \"The recently launched Atlas-9 carries payloads of\nup to 9 kilograms, and demand from maritime operators has exceeded our\nproduction plan for two consecutive quarters.\"\n\nThe Atlas-9 is the company's first platform certified for offshore missions.\nCertification was completed in late 2025 and commercial deliveries began in\nJanuary.",
+      "raw_structured_output": "{\"hypotheses\":[{\"id\":\"h1\",\"statement\":\"Meridian Dynamics has a documented parental leave policy retrievable from its HR policy set.\"},{\"id\":\"h2\",\"statement\":\"Parental leave provisions are embedded within one of Meridian's existing HR/leave-related policies (e.g., on-call compensatory leave).\"}],\"evidence\":[{\"chunk_id\":\"hr-remote-policy-v3:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"This is the Remote Work Policy v3 and says nothing about parental leave.\",\"relevance\":0.1,\"relevance_rationale\":\"An HR policy document but on a different subject entirely, offering no parental leave content.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"This policy defines the conditions under which Meridian Dynamics employees may perform their duties away from company premises.\",\"source_authority\":\"official_policy\",\"role\":\"\"},{\"chunk_id\":\"hr-remote-policy-v1:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Remote Work Policy v1 addresses remote work, not parental leave.\",\"relevance\":0.1,\"relevance_rationale\":\"HR policy but off-topic; no mention of family or parental leave.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"This policy defines the conditions under which Meridian Dynamics employees may perform their duties away from company premises.\",\"source_authority\":\"official_policy\",\"role\":\"\"},{\"chunk_id\":\"it-oncall-policy:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Discusses on-call compensatory days off, not parental leave, despite referencing the HR leave portal.\",\"relevance\":0.15,\"relevance_rationale\":\"Mentions leave tracking but only for compensatory days, not parental leave.\",\"hypothesis_id\":\"h2\",\"excerpt\":\"On-call engineers receive one compensatory day off for each weekend on-call shift.\",\"source_authority\":\"official_policy\",\"role\":\"\"},{\"chunk_id\":\"sec-vendor-policy:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Vendor security policy unrelated to parental leave.\",\"relevance\":0.02,\"relevance_rationale\":\"Entirely different subject matter.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"This policy sets the minimum security requirements for third-party vendors\",\"source_authority\":\"official_policy\",\"role\":\"\"},{\"chunk_id\":\"press-q1-2026:p1:c2\",\"verdict\":\"rejected\",\"reason\":\"Q1 press release on hiring and service hub, no parental leave content.\",\"relevance\":0.02,\"relevance_rationale\":\"Business/PR content, not an HR benefits policy.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"The company added 300 employees during the quarter.\",\"source_authority\":\"press_release\",\"role\":\"\"},{\"chunk_id\":\"press-syndicated-b:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Earnings digest with no parental leave information.\",\"relevance\":0.02,\"relevance_rationale\":\"Financial reporting, unrelated to leave policy.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"Highlights for Meridian Dynamics, Q1 2026\",\"source_authority\":\"news_report\",\"role\":\"\"},{\"chunk_id\":\"press-syndicated-a:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Newswire earnings item, no parental leave content.\",\"relevance\":0.02,\"relevance_rationale\":\"Financial/PR reporting, irrelevant to the question.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"Meridian Dynamics reported first-quarter 2026 revenue growth of 12 percent\",\"source_authority\":\"news_report\",\"role\":\"\"},{\"chunk_id\":\"press-q1-2026:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Press release about revenue and Atlas-9, no parental leave.\",\"relevance\":0.02,\"relevance_rationale\":\"Product and financial news, unrelated to HR leave policy.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"Meridian Dynamics reported first-quarter 2026 revenue growth of 12 percent.\",\"source_authority\":\"press_release\",\"role\":\"\"}],\"verdict\":\"The provided documents do not contain any information about Meridian's parental leave policy; the available HR policies cover only remote work and on-call compensation.\",\"supporting_chunk_ids\":[]}"
+    }
+  ]
+}

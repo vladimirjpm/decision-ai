@@ -1,0 +1,137 @@
+{
+  "tag": "adr023-phase1-compat-gold10",
+  "split": "dev",
+  "gold_version": 10,
+  "spec_sha256": "c6736bcf809f",
+  "recorded_at": "2026-07-04T12:23:57+00:00",
+  "model": "claude-opus-4-8",
+  "retriever": "embedding",
+  "confidence_model": "v4",
+  "results": {
+    "ctl-001": {
+      "status": "PASS",
+      "confidence": 0.9368,
+      "band": "high"
+    },
+    "ctl-002": {
+      "status": "PASS",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "ctl-003": {
+      "status": "PASS",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "ctl-004": {
+      "status": "PASS",
+      "confidence": 0.9844,
+      "band": "high"
+    },
+    "ver-001": {
+      "status": "PASS",
+      "confidence": 0.6344,
+      "band": "medium"
+    },
+    "ver-003": {
+      "status": "PASS",
+      "confidence": 0.65,
+      "band": "medium"
+    },
+    "neg-001": {
+      "status": "PASS",
+      "confidence": 0.65,
+      "band": "medium"
+    },
+    "neg-002": {
+      "status": "PASS",
+      "confidence": 0.65,
+      "band": "medium"
+    },
+    "ent-001": {
+      "status": "PASS",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "ent-002": {
+      "status": "PASS",
+      "confidence": 0.65,
+      "band": "medium"
+    },
+    "auth-001": {
+      "status": "PASS",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "auth-002": {
+      "status": "PASS",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "auth-003": {
+      "status": "PASS",
+      "confidence": 0.65,
+      "band": "medium"
+    },
+    "hop-001": {
+      "status": "PASS",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "hop-003": {
+      "status": "PASS",
+      "confidence": 0.9494,
+      "band": "high"
+    },
+    "noe-001": {
+      "status": "PASS",
+      "confidence": 0.0,
+      "band": "low"
+    },
+    "noe-003": {
+      "status": "PASS",
+      "confidence": 0.0,
+      "band": "low"
+    },
+    "dup-001": {
+      "status": "PASS",
+      "confidence": 0.65,
+      "band": "medium"
+    },
+    "dup-002": {
+      "status": "PASS",
+      "confidence": 0.65,
+      "band": "medium"
+    },
+    "ent-h01": {
+      "status": "PASS",
+      "confidence": 0.65,
+      "band": "medium"
+    },
+    "ver-h01": {
+      "status": "PASS",
+      "confidence": 0.5504,
+      "band": "medium"
+    },
+    "ver-h02": {
+      "status": "PASS",
+      "confidence": 0.9424,
+      "band": "high"
+    },
+    "fp-h01": {
+      "status": "PASS",
+      "confidence": 0.9564,
+      "band": "high"
+    },
+    "fp-001": {
+      "status": "PASS",
+      "confidence": 0.8856,
+      "band": "high"
+    },
+    "fp-002": {
+      "status": "PASS",
+      "confidence": 0.65,
+      "band": "medium"
+    }
+  }
+}

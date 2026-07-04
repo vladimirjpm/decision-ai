@@ -1,0 +1,348 @@
+{
+  "purpose": "ADR-023 Phase 1 diagnostics — fp-002 ConclusionWithoutEvidence",
+  "label": "smoke2",
+  "recorded_at": "20260704T103344Z",
+  "question": "By how much did Meridian's revenue decline in the first quarter of 2026?",
+  "config": {
+    "model": "claude-opus-4-8",
+    "effort": "high",
+    "max_tokens": 8000,
+    "confidence_model_version": "v4",
+    "retriever": "embedding",
+    "top_k": 8,
+    "followup_queries_max": 3,
+    "followup_top_k": 4
+  },
+  "prompt_versions": {
+    "system_prompt_sha256": "39a7c58d8660960538ba8ca6e7c5155e5842e1c31d511019ade65b23effc4daf",
+    "llm_prompt_py_sha256": "61743437761e294cfda92aae80cfd4ee55c541883f4e4147dae44f986dbb1c38"
+  },
+  "outcome": {
+    "status": "completed",
+    "conclusion": "The question's premise is false: Meridian's Q1 2026 revenue did not decline — it grew 12 percent, driven by North Sea offshore contracts and Atlas-9 deliveries.",
+    "confidence": 0.65,
+    "supporting_evidence_ids": [
+      "press-q1-2026:p1:c1",
+      "press-syndicated-a:p1:c1",
+      "press-syndicated-b:p1:c1"
+    ],
+    "evidence": [
+      {
+        "source_id": "press-syndicated-b:p1:c1",
+        "verdict": "accepted",
+        "role": "direct_support",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.95,
+        "reason": "States Q1 2026 revenue grew 12 percent, refuting the premise of a decline."
+      },
+      {
+        "source_id": "press-q1-2026:p1:c1",
+        "verdict": "accepted",
+        "role": "direct_support",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.98,
+        "reason": "Official press release confirms 12 percent revenue growth, not a decline."
+      },
+      {
+        "source_id": "press-syndicated-a:p1:c1",
+        "verdict": "accepted",
+        "role": "direct_support",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.9,
+        "reason": "Syndicated report confirms 12 percent growth, contradicting the decline premise."
+      },
+      {
+        "source_id": "press-q1-2026:p1:c2",
+        "verdict": "rejected",
+        "role": "context",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.2,
+        "reason": "Covers headcount and service hub, not revenue figures."
+      },
+      {
+        "source_id": "hr-remote-policy-v1:p1:c1",
+        "verdict": "rejected",
+        "role": "",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.02,
+        "reason": "Remote work policy unrelated to revenue."
+      },
+      {
+        "source_id": "it-oncall-policy:p1:c1",
+        "verdict": "rejected",
+        "role": "",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.02,
+        "reason": "On-call policy unrelated to revenue."
+      },
+      {
+        "source_id": "proc-vendor-register:p1:c1",
+        "verdict": "rejected",
+        "role": "",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.02,
+        "reason": "Vendor register unrelated to revenue."
+      },
+      {
+        "source_id": "hr-remote-policy-v3:p1:c1",
+        "verdict": "rejected",
+        "role": "",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.02,
+        "reason": "Remote work policy unrelated to revenue."
+      }
+    ]
+  },
+  "llm_calls_parsed": [
+    {
+      "verdict": "The question's premise is false: Meridian's Q1 2026 revenue did not decline — it grew 12 percent, driven by North Sea offshore contracts and Atlas-9 deliveries.",
+      "supporting_chunk_ids": [
+        "press-q1-2026:p1:c1",
+        "press-syndicated-a:p1:c1",
+        "press-syndicated-b:p1:c1"
+      ],
+      "followup_queries": null,
+      "evidence": [
+        {
+          "chunk_id": "press-syndicated-b:p1:c1",
+          "verdict": "accepted",
+          "role": "direct_support",
+          "relevance": 0.95
+        },
+        {
+          "chunk_id": "press-q1-2026:p1:c1",
+          "verdict": "accepted",
+          "role": "direct_support",
+          "relevance": 0.98
+        },
+        {
+          "chunk_id": "press-syndicated-a:p1:c1",
+          "verdict": "accepted",
+          "role": "direct_support",
+          "relevance": 0.9
+        },
+        {
+          "chunk_id": "press-q1-2026:p1:c2",
+          "verdict": "rejected",
+          "role": "context",
+          "relevance": 0.2
+        },
+        {
+          "chunk_id": "hr-remote-policy-v1:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        },
+        {
+          "chunk_id": "it-oncall-policy:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        },
+        {
+          "chunk_id": "proc-vendor-register:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        },
+        {
+          "chunk_id": "hr-remote-policy-v3:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        }
+      ]
+    }
+  ],
+  "llm_calls_raw": [
+    {
+      "model": "claude-opus-4-8",
+      "max_tokens": 8000,
+      "output_config": {
+        "effort": "high",
+        "format": {
+          "type": "json_schema",
+          "schema": {
+            "$defs": {
+              "_EvidenceOut": {
+                "additionalProperties": false,
+                "properties": {
+                  "chunk_id": {
+                    "title": "Chunk Id",
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "enum": [
+                      "accepted",
+                      "contradicts",
+                      "rejected"
+                    ],
+                    "title": "Verdict",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "title": "Reason",
+                    "type": "string"
+                  },
+                  "relevance": {
+                    "title": "Relevance",
+                    "type": "number"
+                  },
+                  "relevance_rationale": {
+                    "title": "Relevance Rationale",
+                    "type": "string"
+                  },
+                  "hypothesis_id": {
+                    "title": "Hypothesis Id",
+                    "type": "string"
+                  },
+                  "excerpt": {
+                    "title": "Excerpt",
+                    "type": "string"
+                  },
+                  "source_authority": {
+                    "default": "unknown",
+                    "enum": [
+                      "official_policy",
+                      "specification",
+                      "internal_memo",
+                      "press_release",
+                      "news_report",
+                      "forum_post",
+                      "unknown"
+                    ],
+                    "title": "Source Authority",
+                    "type": "string"
+                  },
+                  "role": {
+                    "default": "",
+                    "enum": [
+                      "direct_support",
+                      "comparison_baseline",
+                      "counter_evidence",
+                      "context",
+                      ""
+                    ],
+                    "title": "Role",
+                    "type": "string"
+                  },
+                  "comparison_group": {
+                    "default": "",
+                    "title": "Comparison Group",
+                    "type": "string"
+                  },
+                  "comparison_direction": {
+                    "default": "",
+                    "enum": [
+                      "increased",
+                      "decreased",
+                      "unchanged",
+                      ""
+                    ],
+                    "title": "Comparison Direction",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "chunk_id",
+                  "verdict",
+                  "reason",
+                  "relevance",
+                  "relevance_rationale",
+                  "hypothesis_id",
+                  "excerpt"
+                ],
+                "title": "_EvidenceOut",
+                "type": "object"
+              },
+              "_HypothesisOut": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "statement": {
+                    "title": "Statement",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement"
+                ],
+                "title": "_HypothesisOut",
+                "type": "object"
+              }
+            },
+            "additionalProperties": false,
+            "properties": {
+              "hypotheses": {
+                "items": {
+                  "$ref": "#/$defs/_HypothesisOut"
+                },
+                "title": "Hypotheses",
+                "type": "array"
+              },
+              "evidence": {
+                "items": {
+                  "$ref": "#/$defs/_EvidenceOut"
+                },
+                "title": "Evidence",
+                "type": "array"
+              },
+              "verdict": {
+                "title": "Verdict",
+                "type": "string"
+              },
+              "supporting_chunk_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Supporting Chunk Ids",
+                "type": "array"
+              },
+              "followup_queries": {
+                "default": [],
+                "items": {
+                  "type": "string"
+                },
+                "title": "Followup Queries",
+                "type": "array"
+              }
+            },
+            "required": [
+              "hypotheses",
+              "evidence",
+              "verdict",
+              "supporting_chunk_ids"
+            ],
+            "title": "_ReasoningOut",
+            "type": "object"
+          }
+        }
+      },
+      "system_prompt_sha256": "39a7c58d8660960538ba8ca6e7c5155e5842e1c31d511019ade65b23effc4daf",
+      "retrieved_chunk_ids": [
+        "press-syndicated-b:p1:c1",
+        "press-q1-2026:p1:c1",
+        "press-syndicated-a:p1:c1",
+        "press-q1-2026:p1:c2",
+        "hr-remote-policy-v1:p1:c1",
+        "it-oncall-policy:p1:c1",
+        "proc-vendor-register:p1:c1",
+        "hr-remote-policy-v3:p1:c1"
+      ],
+      "user_prompt": "QUESTION:\nBy how much did Meridian's revenue decline in the first quarter of 2026?\n\nFOLLOW-UP RETRIEVAL AVAILABLE: if the chunks reference an entity, document, or fact that you NEED to answer the question but that is not present in any chunk (e.g. a register names a vendor, but the vendor's certification status appears nowhere), put 1-3 short, self-contained search queries in 'followup_queries' — name the specific entity or fact you are looking for, not the original question. Still produce your best conclusion from the current chunks. Do NOT conclude from the ABSENCE of information (e.g. 'there is no evidence that X') while a targeted follow-up query could plausibly surface the missing fact — request the follow-up instead. Leave 'followup_queries' empty if the current chunks already answer the question.\n\nCANDIDATE EVIDENCE CHUNKS:\n[press-syndicated-b:p1:c1] (document=press-syndicated-b, page=1, retrieval_score=0.722)\n# UAV Market Monitor — Q1 Earnings Digest: Meridian Dynamics\n\nAggregated earnings coverage, 22 April 2026. Compiled from company filings\nand the 20 April press release.\n\nHighlights for Meridian Dynamics, Q1 2026:\n\nRevenue: Meridian Dynamics reported first-quarter 2026 revenue growth of 12\npercent. Management attributed the growth to North Sea offshore inspection\ncontracts and Atlas-9 deliveries, which began in January.\n\nHeadcount: the company added 300 employees during the quarter, mainly in\nproduction engineering and field service roles.\n\nFootprint: Meridian opened a new service hub in Rotterdam to serve the North\nSea customer base with 24-hour airframe and battery service.\n\nAnalyst note: offshore certification remains the key differentiator in the\nheavy-lift segment; competitors are expected to pursue comparable maritime\ncertifications through 2027.\n[press-q1-2026:p1:c1] (document=press-q1-2026, page=1, retrieval_score=0.695)\n# Press Release — Meridian Dynamics Reports Strong First Quarter 2026\n\nRotterdam / Munich, 20 April 2026.\n\nMeridian Dynamics reported first-quarter 2026 revenue growth of 12 percent.\nGrowth was driven by offshore inspection contracts in the North Sea energy\nsector and the continued ramp-up of the Atlas-9 platform.\n\n\"The offshore market is where our engineering investment pays off,\" said the\nChief Executive Officer. \"The recently launched Atlas-9 carries payloads of\nup to 9 kilograms, and demand from maritime operators has exceeded our\nproduction plan for two consecutive quarters.\"\n\nThe Atlas-9 is the company's first platform certified for offshore missions.\nCertification was completed in late 2025 and commercial deliveries began in\nJanuary.\n[press-syndicated-a:p1:c1] (document=press-syndicated-a, page=1, retrieval_score=0.690)\n# DroneIndustryWire — Meridian Dynamics Posts 12% Q1 Growth on Offshore Demand\n\nSyndicated newswire item, 21 April 2026. Source: company press release.\n\nMeridian Dynamics reported first-quarter 2026 revenue growth of 12 percent,\nthe industrial drone maker said on Sunday, crediting offshore inspection\ncontracts in the North Sea energy sector and the ramp-up of its Atlas-9\nheavy-lift platform.\n\nThe chief executive said demand from maritime operators has exceeded the\nproduction plan for two consecutive quarters.\n\nThe company added 300 employees during the quarter, concentrated in\nproduction engineering and field service. Meridian opened a new service hub\nin Rotterdam, offering 24-hour turnaround on airframe and battery service for\noffshore customers.\n\nMeridian Dynamics manufactures industrial inspection drones for energy,\nlogistics, and infrastructure customers in 14 countries.\n[press-q1-2026:p1:c2] (document=press-q1-2026, page=1, retrieval_score=0.607)\nThe company added 300 employees during the quarter. Hiring focused on\nproduction engineering and field service roles. To support the North Sea\ncustomer base, Meridian opened a new service hub in Rotterdam. The hub\nprovides 24-hour turnaround on airframe and battery service for offshore\ncustomers.\n\nMeridian Dynamics designs and manufactures industrial inspection drones for\nenergy, logistics, and infrastructure customers in 14 countries.\n[hr-remote-policy-v1:p1:c1] (document=hr-remote-policy-v1, page=1, retrieval_score=0.584)\n# Meridian Dynamics — Remote Work Policy, Version 1.0\n\nEffective date: 1 February 2023. Approved by the Human Resources Committee.\n\n## Purpose\n\nThis policy defines the conditions under which Meridian Dynamics employees may\nperform their duties away from company premises.\n\n## Remote work allowance\n\nEmployees may work remotely up to three days per week. Remote days must be\ncoordinated with the direct manager at least one week in advance, and team\ncore hours (10:00–15:00 CET) apply regardless of work location.\n\n## Equipment and reimbursement\n\nHome office equipment reimbursement is capped at 500 US dollars per calendar\nyear. Reimbursable items include monitors, docking stations, chairs, and\nperipherals purchased through the approved supplier catalogue. Receipts must\nbe submitted within 60 days of purchase.\n\n## Security requirements\n\nAll remote work must be performed through the corporate VPN on\ncompany-managed devices. Public Wi-Fi may be used only with the VPN active.\n\n## Review\n[it-oncall-policy:p1:c1] (document=it-oncall-policy, page=1, retrieval_score=0.571)\n# Meridian Dynamics — Engineering On-Call Policy\n\nEffective date: 10 September 2023. Owner: VP of Engineering.\n\n## Scope\n\nThis policy applies to all engineers participating in the production on-call\nrotation for flight-operations and cloud services.\n\n## Rotation\n\nOn-call shifts run Monday to Monday. Each team maintains a primary and a\nsecondary responder. Escalation beyond the secondary goes to the duty manager.\n\n## Compensation\n\nOn-call engineers receive one compensatory day off for each weekend on-call\nshift. Compensatory days must be taken within the following two months and\nare tracked in the HR portal alongside regular leave.\n\n## Response targets\n\nAcknowledgement within 15 minutes, mitigation start within 45 minutes for\nseverity-1 incidents. Severity definitions are maintained in the incident\nhandbook.\n[proc-vendor-register:p1:c1] (document=proc-vendor-register, page=1, retrieval_score=0.570)\n# Meridian Dynamics — Approved Vendor Register (Q1 2026)\n\nMaintained by: Procurement. Snapshot date: 10 February 2026.\n\n## Project software vendors\n\nProject Helios sources its flight-control software from Cobalt Systems. The\nCobalt Systems contract covers the flight-control stack, simulator licences,\nand second-line support, and runs through December 2027.\n\nProject Borealis sources its telemetry stack from Nimbus Analytics. The\nNimbus Analytics agreement covers telemetry ingestion, storage, and the\nanalyst dashboard.\n\n## Data residency notes\n\nNimbus Analytics does not process Meridian flight data outside the European\nUnion. All Nimbus processing is pinned to the Frankfurt and Dublin regions\nunder the current data processing agreement.\n\n## Hardware suppliers\n\nCobalt Instruments, the calibration hardware supplier for the Atlas assembly\nline, holds a valid ISO 27001 certification. Note that Cobalt Instruments and\nCobalt Systems are unrelated companies despite the similar names.\n[hr-remote-policy-v3:p1:c1] (document=hr-remote-policy-v3, page=1, retrieval_score=0.568)\n# Meridian Dynamics — Remote Work Policy, Version 3.0\n\nEffective date: 15 January 2026. Approved by the Human Resources Committee.\nThis version supersedes all previous versions of the Remote Work Policy.\n\n## Purpose\n\nThis policy defines the conditions under which Meridian Dynamics employees may\nperform their duties away from company premises.\n\n## Remote work allowance\n\nEmployees may work remotely up to two days per week; fully remote arrangements\nrequire written VP approval. Remote days are scheduled in the team calendar,\nand team core hours (10:00–15:00 CET) apply regardless of work location.\n\n## Equipment and reimbursement\n\nHome office equipment reimbursement is capped at 900 US dollars per calendar\nyear. Reimbursable items include monitors, docking stations, chairs, and\nperipherals purchased through the approved supplier catalogue. Receipts must\nbe submitted within 60 days of purchase.\n\n## Security requirements",
+      "raw_structured_output": "{\"hypotheses\":[{\"id\":\"h1\",\"statement\":\"Meridian's Q1 2026 revenue declined by some amount.\"},{\"id\":\"h2\",\"statement\":\"Meridian's Q1 2026 revenue grew rather than declined.\"}],\"evidence\":[{\"chunk_id\":\"press-syndicated-b:p1:c1\",\"verdict\":\"accepted\",\"reason\":\"States Q1 2026 revenue grew 12 percent, refuting the premise of a decline.\",\"relevance\":0.95,\"relevance_rationale\":\"Directly reports the revenue figure the question asks about.\",\"hypothesis_id\":\"h2\",\"excerpt\":\"Meridian Dynamics reported first-quarter 2026 revenue growth of 12 percent.\",\"source_authority\":\"news_report\",\"role\":\"direct_support\"},{\"chunk_id\":\"press-q1-2026:p1:c1\",\"verdict\":\"accepted\",\"reason\":\"Official press release confirms 12 percent revenue growth, not a decline.\",\"relevance\":0.98,\"relevance_rationale\":\"Primary source directly stating the Q1 2026 revenue result.\",\"hypothesis_id\":\"h2\",\"excerpt\":\"Meridian Dynamics reported first-quarter 2026 revenue growth of 12 percent.\",\"source_authority\":\"press_release\",\"role\":\"direct_support\"},{\"chunk_id\":\"press-syndicated-a:p1:c1\",\"verdict\":\"accepted\",\"reason\":\"Syndicated report confirms 12 percent growth, contradicting the decline premise.\",\"relevance\":0.9,\"relevance_rationale\":\"Independently reports the same revenue growth figure.\",\"hypothesis_id\":\"h2\",\"excerpt\":\"Meridian Dynamics reported first-quarter 2026 revenue growth of 12 percent\",\"source_authority\":\"news_report\",\"role\":\"direct_support\"},{\"chunk_id\":\"press-q1-2026:p1:c2\",\"verdict\":\"rejected\",\"reason\":\"Covers headcount and service hub, not revenue figures.\",\"relevance\":0.2,\"relevance_rationale\":\"Same document but this chunk addresses hiring, not revenue.\",\"hypothesis_id\":\"h2\",\"excerpt\":\"The company added 300 employees during the quarter.\",\"source_authority\":\"press_release\",\"role\":\"context\"},{\"chunk_id\":\"hr-remote-policy-v1:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Remote work policy unrelated to revenue.\",\"relevance\":0.02,\"relevance_rationale\":\"Off-topic HR policy.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"Remote Work Policy, Version 1.0\",\"source_authority\":\"official_policy\",\"role\":\"\"},{\"chunk_id\":\"it-oncall-policy:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"On-call policy unrelated to revenue.\",\"relevance\":0.02,\"relevance_rationale\":\"Off-topic engineering policy.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"Engineering On-Call Policy\",\"source_authority\":\"official_policy\",\"role\":\"\"},{\"chunk_id\":\"proc-vendor-register:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Vendor register unrelated to revenue.\",\"relevance\":0.02,\"relevance_rationale\":\"Off-topic procurement document.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"Approved Vendor Register (Q1 2026)\",\"source_authority\":\"internal_memo\",\"role\":\"\"},{\"chunk_id\":\"hr-remote-policy-v3:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Remote work policy unrelated to revenue.\",\"relevance\":0.02,\"relevance_rationale\":\"Off-topic HR policy.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"Remote Work Policy, Version 3.0\",\"source_authority\":\"official_policy\",\"role\":\"\"}],\"verdict\":\"The question's premise is false: Meridian's Q1 2026 revenue did not decline — it grew 12 percent, driven by North Sea offshore contracts and Atlas-9 deliveries.\",\"supporting_chunk_ids\":[\"press-q1-2026:p1:c1\",\"press-syndicated-a:p1:c1\",\"press-syndicated-b:p1:c1\"]}"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "tag": "holdout-adr020-2026-07-04",
+  "split": "holdout",
+  "holdout_version": 1,
+  "spec_sha256": "8619c1fb296a",
+  "recorded_at": "2026-07-03T21:32:07+00:00",
+  "model": "claude-opus-4-8",
+  "retriever": "embedding",
+  "confidence_model": "v3",
+  "results": {
+    "ver-h01": {
+      "status": "FAIL",
+      "confidence": 0.6064,
+      "band": "medium"
+    },
+    "neg-h01": {
+      "status": "PASS",
+      "confidence": 0.65,
+      "band": "medium"
+    },
+    "ent-h01": {
+      "status": "PASS",
+      "confidence": 0.6064,
+      "band": "medium"
+    },
+    "auth-h01": {
+      "status": "PASS",
+      "confidence": 0.7884,
+      "band": "high"
+    },
+    "hop-h01": {
+      "status": "XFAIL",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "noe-h01": {
+      "status": "PASS",
+      "confidence": 0.0,
+      "band": "low"
+    },
+    "dup-h01": {
+      "status": "XFAIL",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "fp-h01": {
+      "status": "FAIL",
+      "confidence": 0.948,
+      "band": "high"
+    }
+  }
+}

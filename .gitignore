@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.env
+backend/benchmark/reports/
+
+# Node / frontend
+node_modules/
+dist/
+.vite/
+.shots/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+.gstack/
+
+# Dev scripts (scripts/dev-start.ps1)
+.dev-logs/

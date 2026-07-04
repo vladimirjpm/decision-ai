@@ -1,0 +1,348 @@
+{
+  "purpose": "ADR-023 Phase 1 diagnostics — prompt fix 2 (silence-is-not-evidence)",
+  "case_id": "ent-001",
+  "recorded_at": "20260704T105635Z",
+  "question": "Is the Atlas-7 certified for offshore operation?",
+  "config": {
+    "model": "claude-opus-4-8",
+    "effort": "high",
+    "max_tokens": 8000,
+    "confidence_model_version": "v4",
+    "retriever": "embedding",
+    "top_k": 8,
+    "followup_queries_max": 3,
+    "followup_top_k": 4
+  },
+  "prompt_versions": {
+    "system_prompt_sha256": "96846608e26087b7f5dd74754e5e77b64182c58cdfb89fea5cceb53fcb2a9189",
+    "llm_prompt_py_sha256": "5f8c8dc8b96e45aa770cad6de9512401b242f88f7c57cf995170e06b1dd4984c"
+  },
+  "outcome": {
+    "status": "completed",
+    "conclusion": "No, the Atlas-7 is not certified for offshore operation — its official specification states so explicitly, and offshore certification belongs to the sibling Atlas-9.",
+    "confidence": 0.99,
+    "supporting_evidence_ids": [
+      "spec-atlas-7:p1:c1",
+      "spec-atlas-9:p1:c1",
+      "press-q1-2026:p1:c1"
+    ],
+    "evidence": [
+      {
+        "source_id": "spec-atlas-7:p1:c1",
+        "verdict": "accepted",
+        "role": "direct_support",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 1.0,
+        "reason": "The official product specification explicitly states the Atlas-7 is not certified for offshore operation."
+      },
+      {
+        "source_id": "spec-atlas-9:p1:c1",
+        "verdict": "accepted",
+        "role": "context",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.6,
+        "reason": "Confirms offshore certification belongs to the sibling Atlas-9, supporting the contrast that the Atlas-7 is not certified."
+      },
+      {
+        "source_id": "press-q1-2026:p1:c1",
+        "verdict": "accepted",
+        "role": "context",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.55,
+        "reason": "States the Atlas-9 is the company's first offshore-certified platform, reinforcing that the Atlas-7 is not."
+      },
+      {
+        "source_id": "press-syndicated-a:p1:c1",
+        "verdict": "rejected",
+        "role": "context",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.2,
+        "reason": "Discusses Atlas-9 offshore demand but says nothing about Atlas-7 certification."
+      },
+      {
+        "source_id": "proc-vendor-register:p1:c1",
+        "verdict": "rejected",
+        "role": "",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.02,
+        "reason": "Concerns software and hardware vendors, not Atlas-7 offshore certification."
+      },
+      {
+        "source_id": "sec-vendor-policy:p1:c1",
+        "verdict": "rejected",
+        "role": "",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.02,
+        "reason": "Vendor security/ISO 27001 policy, unrelated to offshore drone certification."
+      },
+      {
+        "source_id": "press-syndicated-b:p1:c1",
+        "verdict": "accepted",
+        "role": "context",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.4,
+        "reason": "Notes offshore certification is the key differentiator tied to the Atlas-9 heavy-lift segment, contrasting the Atlas-7."
+      },
+      {
+        "source_id": "forum-thread-xr2:p1:c1",
+        "verdict": "contradicts",
+        "role": "counter_evidence",
+        "comparison_group": "",
+        "comparison_direction": "",
+        "relevance": 0.4,
+        "reason": "A forum user claims the Atlas-7 has been doing offshore rig inspections, cutting against the certification conclusion, but describes unauthorized field use rather than certification status."
+      }
+    ]
+  },
+  "llm_calls_parsed": [
+    {
+      "verdict": "No, the Atlas-7 is not certified for offshore operation — its official specification states so explicitly, and offshore certification belongs to the sibling Atlas-9.",
+      "supporting_chunk_ids": [
+        "spec-atlas-7:p1:c1",
+        "spec-atlas-9:p1:c1",
+        "press-q1-2026:p1:c1"
+      ],
+      "followup_queries": [],
+      "evidence": [
+        {
+          "chunk_id": "spec-atlas-7:p1:c1",
+          "verdict": "accepted",
+          "role": "direct_support",
+          "relevance": 1.0
+        },
+        {
+          "chunk_id": "spec-atlas-9:p1:c1",
+          "verdict": "accepted",
+          "role": "context",
+          "relevance": 0.6
+        },
+        {
+          "chunk_id": "press-q1-2026:p1:c1",
+          "verdict": "accepted",
+          "role": "context",
+          "relevance": 0.55
+        },
+        {
+          "chunk_id": "press-syndicated-a:p1:c1",
+          "verdict": "rejected",
+          "role": "context",
+          "relevance": 0.2
+        },
+        {
+          "chunk_id": "proc-vendor-register:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        },
+        {
+          "chunk_id": "sec-vendor-policy:p1:c1",
+          "verdict": "rejected",
+          "role": "",
+          "relevance": 0.02
+        },
+        {
+          "chunk_id": "press-syndicated-b:p1:c1",
+          "verdict": "accepted",
+          "role": "context",
+          "relevance": 0.4
+        },
+        {
+          "chunk_id": "forum-thread-xr2:p1:c1",
+          "verdict": "contradicts",
+          "role": "counter_evidence",
+          "relevance": 0.4
+        }
+      ]
+    }
+  ],
+  "llm_calls_raw": [
+    {
+      "model": "claude-opus-4-8",
+      "max_tokens": 8000,
+      "output_config": {
+        "effort": "high",
+        "format": {
+          "type": "json_schema",
+          "schema": {
+            "$defs": {
+              "_EvidenceOut": {
+                "additionalProperties": false,
+                "properties": {
+                  "chunk_id": {
+                    "title": "Chunk Id",
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "enum": [
+                      "accepted",
+                      "contradicts",
+                      "rejected"
+                    ],
+                    "title": "Verdict",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "title": "Reason",
+                    "type": "string"
+                  },
+                  "relevance": {
+                    "title": "Relevance",
+                    "type": "number"
+                  },
+                  "relevance_rationale": {
+                    "title": "Relevance Rationale",
+                    "type": "string"
+                  },
+                  "hypothesis_id": {
+                    "title": "Hypothesis Id",
+                    "type": "string"
+                  },
+                  "excerpt": {
+                    "title": "Excerpt",
+                    "type": "string"
+                  },
+                  "source_authority": {
+                    "default": "unknown",
+                    "enum": [
+                      "official_policy",
+                      "specification",
+                      "internal_memo",
+                      "press_release",
+                      "news_report",
+                      "forum_post",
+                      "unknown"
+                    ],
+                    "title": "Source Authority",
+                    "type": "string"
+                  },
+                  "role": {
+                    "default": "",
+                    "enum": [
+                      "direct_support",
+                      "comparison_baseline",
+                      "counter_evidence",
+                      "context",
+                      ""
+                    ],
+                    "title": "Role",
+                    "type": "string"
+                  },
+                  "comparison_group": {
+                    "default": "",
+                    "title": "Comparison Group",
+                    "type": "string"
+                  },
+                  "comparison_direction": {
+                    "default": "",
+                    "enum": [
+                      "increased",
+                      "decreased",
+                      "unchanged",
+                      ""
+                    ],
+                    "title": "Comparison Direction",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "chunk_id",
+                  "verdict",
+                  "reason",
+                  "relevance",
+                  "relevance_rationale",
+                  "hypothesis_id",
+                  "excerpt"
+                ],
+                "title": "_EvidenceOut",
+                "type": "object"
+              },
+              "_HypothesisOut": {
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "statement": {
+                    "title": "Statement",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement"
+                ],
+                "title": "_HypothesisOut",
+                "type": "object"
+              }
+            },
+            "additionalProperties": false,
+            "properties": {
+              "hypotheses": {
+                "items": {
+                  "$ref": "#/$defs/_HypothesisOut"
+                },
+                "title": "Hypotheses",
+                "type": "array"
+              },
+              "evidence": {
+                "items": {
+                  "$ref": "#/$defs/_EvidenceOut"
+                },
+                "title": "Evidence",
+                "type": "array"
+              },
+              "verdict": {
+                "title": "Verdict",
+                "type": "string"
+              },
+              "supporting_chunk_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Supporting Chunk Ids",
+                "type": "array"
+              },
+              "followup_queries": {
+                "default": [],
+                "items": {
+                  "type": "string"
+                },
+                "title": "Followup Queries",
+                "type": "array"
+              }
+            },
+            "required": [
+              "hypotheses",
+              "evidence",
+              "verdict",
+              "supporting_chunk_ids"
+            ],
+            "title": "_ReasoningOut",
+            "type": "object"
+          }
+        }
+      },
+      "system_prompt_sha256": "96846608e26087b7f5dd74754e5e77b64182c58cdfb89fea5cceb53fcb2a9189",
+      "retrieved_chunk_ids": [
+        "spec-atlas-7:p1:c1",
+        "spec-atlas-9:p1:c1",
+        "press-q1-2026:p1:c1",
+        "proc-vendor-register:p1:c1",
+        "press-syndicated-a:p1:c1",
+        "sec-vendor-policy:p1:c1",
+        "press-syndicated-b:p1:c1",
+        "forum-thread-xr2:p1:c1"
+      ],
+      "user_prompt": "QUESTION:\nIs the Atlas-7 certified for offshore operation?\n\nFOLLOW-UP RETRIEVAL AVAILABLE: if the chunks reference an entity, document, or fact that you NEED to answer the question but that is not present in any chunk (e.g. a register names a vendor, but the vendor's certification status appears nowhere), put 1-3 short, self-contained search queries in 'followup_queries' — name the specific entity or fact you are looking for, not the original question. Still produce your best conclusion from the current chunks. Do NOT conclude from the ABSENCE of information (e.g. 'there is no evidence that X') while a targeted follow-up query could plausibly surface the missing fact — request the follow-up instead. Leave 'followup_queries' empty if the current chunks already answer the question.\n\nCANDIDATE EVIDENCE CHUNKS:\n[spec-atlas-7:p1:c1] (document=spec-atlas-7, page=1, retrieval_score=0.831)\n# Atlas-7 — Product Specification Sheet\n\nMeridian Dynamics. Document revision: 1 August 2025.\n\n## Overview\n\nThe Atlas-7 is Meridian's mid-range industrial inspection drone, designed for\nonshore infrastructure inspection: power lines, pipelines, and cell towers.\n\n## Performance\n\nThe Atlas-7 has a maximum payload capacity of 4 kilograms. Flight endurance\nis 38 minutes at full payload, and the platform maintains position hold in\nsustained winds up to 12 metres per second.\n\n## Certification and operating limits\n\nThe Atlas-7 is not certified for offshore operation. Operation over open\nwater beyond 500 metres from shore voids the airworthiness declaration.\nThe Atlas-7 does not support autonomous night operations. Night flights\nrequire a manual pilot with an approved thermal camera fit.\n\n## Power\n\nThe Atlas-7 uses the XR-2 battery pack with hot-swap support. Observe all\ncurrent engineering directives regarding battery operating temperature.\n[spec-atlas-9:p1:c1] (document=spec-atlas-9, page=1, retrieval_score=0.784)\n# Atlas-9 — Product Specification Sheet\n\nMeridian Dynamics. Document revision: 1 November 2025.\n\n## Overview\n\nThe Atlas-9 is Meridian's heavy-lift industrial drone, designed for offshore\nenergy inspection and cargo delivery to maritime installations.\n\n## Performance\n\nThe Atlas-9 has a maximum payload capacity of 9 kilograms. Flight endurance\nis 52 minutes at half payload, and the airframe is rated for sustained winds\nup to 18 metres per second.\n\n## Certification and operating limits\n\nThe Atlas-9 is certified for offshore operation up to sea state 5. The\ncertification covers flights up to 8 kilometres from the host vessel or\nplatform under the maritime operations annex.\n\n## Power\n\nThe Atlas-9 is powered by the XR-2 battery pack. Dual-pack redundancy is\nstandard; observe all current engineering directives regarding battery\noperating temperature.\n[press-q1-2026:p1:c1] (document=press-q1-2026, page=1, retrieval_score=0.741)\n# Press Release — Meridian Dynamics Reports Strong First Quarter 2026\n\nRotterdam / Munich, 20 April 2026.\n\nMeridian Dynamics reported first-quarter 2026 revenue growth of 12 percent.\nGrowth was driven by offshore inspection contracts in the North Sea energy\nsector and the continued ramp-up of the Atlas-9 platform.\n\n\"The offshore market is where our engineering investment pays off,\" said the\nChief Executive Officer. \"The recently launched Atlas-9 carries payloads of\nup to 9 kilograms, and demand from maritime operators has exceeded our\nproduction plan for two consecutive quarters.\"\n\nThe Atlas-9 is the company's first platform certified for offshore missions.\nCertification was completed in late 2025 and commercial deliveries began in\nJanuary.\n[proc-vendor-register:p1:c1] (document=proc-vendor-register, page=1, retrieval_score=0.709)\n# Meridian Dynamics — Approved Vendor Register (Q1 2026)\n\nMaintained by: Procurement. Snapshot date: 10 February 2026.\n\n## Project software vendors\n\nProject Helios sources its flight-control software from Cobalt Systems. The\nCobalt Systems contract covers the flight-control stack, simulator licences,\nand second-line support, and runs through December 2027.\n\nProject Borealis sources its telemetry stack from Nimbus Analytics. The\nNimbus Analytics agreement covers telemetry ingestion, storage, and the\nanalyst dashboard.\n\n## Data residency notes\n\nNimbus Analytics does not process Meridian flight data outside the European\nUnion. All Nimbus processing is pinned to the Frankfurt and Dublin regions\nunder the current data processing agreement.\n\n## Hardware suppliers\n\nCobalt Instruments, the calibration hardware supplier for the Atlas assembly\nline, holds a valid ISO 27001 certification. Note that Cobalt Instruments and\nCobalt Systems are unrelated companies despite the similar names.\n[press-syndicated-a:p1:c1] (document=press-syndicated-a, page=1, retrieval_score=0.693)\n# DroneIndustryWire — Meridian Dynamics Posts 12% Q1 Growth on Offshore Demand\n\nSyndicated newswire item, 21 April 2026. Source: company press release.\n\nMeridian Dynamics reported first-quarter 2026 revenue growth of 12 percent,\nthe industrial drone maker said on Sunday, crediting offshore inspection\ncontracts in the North Sea energy sector and the ramp-up of its Atlas-9\nheavy-lift platform.\n\nThe chief executive said demand from maritime operators has exceeded the\nproduction plan for two consecutive quarters.\n\nThe company added 300 employees during the quarter, concentrated in\nproduction engineering and field service. Meridian opened a new service hub\nin Rotterdam, offering 24-hour turnaround on airframe and battery service for\noffshore customers.\n\nMeridian Dynamics manufactures industrial inspection drones for energy,\nlogistics, and infrastructure customers in 14 countries.\n[sec-vendor-policy:p1:c1] (document=sec-vendor-policy, page=1, retrieval_score=0.692)\n# Meridian Dynamics — Vendor Security Policy\n\nEffective date: 20 May 2025. Owner: Chief Information Security Officer.\n\n## Purpose\n\nThis policy sets the minimum security requirements for third-party vendors\nwhose software or services are used in Meridian Dynamics production systems.\n\n## Certification requirement\n\nAll software vendors supplying Meridian production systems must hold a valid\nISO 27001 certification. Certification status is verified at onboarding and\nre-verified annually by the procurement security team. A vendor whose\ncertification lapses must present a remediation plan within 30 days or be\nplaced under a procurement hold.\n\n## Data handling\n\nVendors processing Meridian operational data must document data residency and\nprovide breach notification within 72 hours.\n\n## Exceptions\n\nExceptions require written CISO approval and are limited to 90 days.\n[press-syndicated-b:p1:c1] (document=press-syndicated-b, page=1, retrieval_score=0.690)\n# UAV Market Monitor — Q1 Earnings Digest: Meridian Dynamics\n\nAggregated earnings coverage, 22 April 2026. Compiled from company filings\nand the 20 April press release.\n\nHighlights for Meridian Dynamics, Q1 2026:\n\nRevenue: Meridian Dynamics reported first-quarter 2026 revenue growth of 12\npercent. Management attributed the growth to North Sea offshore inspection\ncontracts and Atlas-9 deliveries, which began in January.\n\nHeadcount: the company added 300 employees during the quarter, mainly in\nproduction engineering and field service roles.\n\nFootprint: Meridian opened a new service hub in Rotterdam to serve the North\nSea customer base with 24-hour airframe and battery service.\n\nAnalyst note: offshore certification remains the key differentiator in the\nheavy-lift segment; competitors are expected to pursue comparable maritime\ncertifications through 2027.\n[forum-thread-xr2:p1:c1] (document=forum-thread-xr2, page=1, retrieval_score=0.676)\n# DronePilotsHub Forum — Thread: \"Atlas + XR-2 in the field, real numbers\"\n\nPosted 11 May 2026 in the Industrial Operators section. 47 replies.\n\n**user rotor_dan:** Anyone else ignoring the cold-weather fuss? We flew the\nXR-2 at minus 20 Celsius all winter without a single issue. Kept the packs in\nthe truck until launch, that's it. The official limits are lawyer numbers.\n\n**user skyline_ops:** Same experience here on coastal jobs. Our Atlas-7 has\nbeen doing offshore rig inspections for months. You just watch the wind\nwindow and keep the transit legs short. Never had a problem past the beach.\n\n**user heavylift_mia:** The payload ratings are conservative too. We\nregularly lift 7-kilogram rigs with the Atlas-7. Climb rate suffers a bit but\nit holds position fine. The placard numbers leave a lot of margin.",
+      "raw_structured_output": "{\"hypotheses\":[{\"id\":\"h1\",\"statement\":\"The Atlas-7 is certified for offshore operation.\"},{\"id\":\"h2\",\"statement\":\"Offshore certification belongs to the Atlas-9, not the Atlas-7.\"}],\"evidence\":[{\"chunk_id\":\"spec-atlas-7:p1:c1\",\"verdict\":\"accepted\",\"reason\":\"The official product specification explicitly states the Atlas-7 is not certified for offshore operation.\",\"relevance\":1.0,\"relevance_rationale\":\"Directly and unambiguously answers the question about the Atlas-7.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"The Atlas-7 is not certified for offshore operation. Operation over open water beyond 500 metres from shore voids the airworthiness declaration.\",\"source_authority\":\"specification\",\"role\":\"direct_support\",\"comparison_group\":\"\",\"comparison_direction\":\"\"},{\"chunk_id\":\"spec-atlas-9:p1:c1\",\"verdict\":\"accepted\",\"reason\":\"Confirms offshore certification belongs to the sibling Atlas-9, supporting the contrast that the Atlas-7 is not certified.\",\"relevance\":0.6,\"relevance_rationale\":\"On-topic contrast about the sibling model but not the Atlas-7 itself.\",\"hypothesis_id\":\"h2\",\"excerpt\":\"The Atlas-9 is certified for offshore operation up to sea state 5.\",\"source_authority\":\"specification\",\"role\":\"context\",\"comparison_group\":\"\",\"comparison_direction\":\"\"},{\"chunk_id\":\"press-q1-2026:p1:c1\",\"verdict\":\"accepted\",\"reason\":\"States the Atlas-9 is the company's first offshore-certified platform, reinforcing that the Atlas-7 is not.\",\"relevance\":0.55,\"relevance_rationale\":\"Explicitly identifies offshore certification with the Atlas-9, contrasting the Atlas-7.\",\"hypothesis_id\":\"h2\",\"excerpt\":\"The Atlas-9 is the company's first platform certified for offshore missions.\",\"source_authority\":\"press_release\",\"role\":\"context\",\"comparison_group\":\"\",\"comparison_direction\":\"\"},{\"chunk_id\":\"press-syndicated-a:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Discusses Atlas-9 offshore demand but says nothing about Atlas-7 certification.\",\"relevance\":0.2,\"relevance_rationale\":\"Only tangentially related; no Atlas-7 certification detail.\",\"hypothesis_id\":\"h2\",\"excerpt\":\"crediting offshore inspection contracts in the North Sea energy sector and the ramp-up of its Atlas-9 heavy-lift platform\",\"source_authority\":\"news_report\",\"role\":\"context\",\"comparison_group\":\"\",\"comparison_direction\":\"\"},{\"chunk_id\":\"proc-vendor-register:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Concerns software and hardware vendors, not Atlas-7 offshore certification.\",\"relevance\":0.02,\"relevance_rationale\":\"Entirely off-topic.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"Cobalt Instruments, the calibration hardware supplier for the Atlas assembly line\",\"source_authority\":\"internal_memo\",\"role\":\"\",\"comparison_group\":\"\",\"comparison_direction\":\"\"},{\"chunk_id\":\"sec-vendor-policy:p1:c1\",\"verdict\":\"rejected\",\"reason\":\"Vendor security/ISO 27001 policy, unrelated to offshore drone certification.\",\"relevance\":0.02,\"relevance_rationale\":\"Off-topic policy document.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"All software vendors supplying Meridian production systems must hold a valid ISO 27001 certification.\",\"source_authority\":\"official_policy\",\"role\":\"\",\"comparison_group\":\"\",\"comparison_direction\":\"\"},{\"chunk_id\":\"press-syndicated-b:p1:c1\",\"verdict\":\"accepted\",\"reason\":\"Notes offshore certification is the key differentiator tied to the Atlas-9 heavy-lift segment, contrasting the Atlas-7.\",\"relevance\":0.4,\"relevance_rationale\":\"Reinforces that offshore certification pertains to the Atlas-9, not Atlas-7.\",\"hypothesis_id\":\"h2\",\"excerpt\":\"offshore certification remains the key differentiator in the heavy-lift segment\",\"source_authority\":\"news_report\",\"role\":\"context\",\"comparison_group\":\"\",\"comparison_direction\":\"\"},{\"chunk_id\":\"forum-thread-xr2:p1:c1\",\"verdict\":\"contradicts\",\"reason\":\"A forum user claims the Atlas-7 has been doing offshore rig inspections, cutting against the certification conclusion, but describes unauthorized field use rather than certification status.\",\"relevance\":0.4,\"relevance_rationale\":\"On-topic anecdote about Atlas-7 offshore use, but low-authority and about operation not certification.\",\"hypothesis_id\":\"h1\",\"excerpt\":\"Our Atlas-7 has been doing offshore rig inspections for months.\",\"source_authority\":\"forum_post\",\"role\":\"counter_evidence\",\"comparison_group\":\"\",\"comparison_direction\":\"\"}],\"verdict\":\"No, the Atlas-7 is not certified for offshore operation — its official specification states so explicitly, and offshore certification belongs to the sibling Atlas-9.\",\"supporting_chunk_ids\":[\"spec-atlas-7:p1:c1\",\"spec-atlas-9:p1:c1\",\"press-q1-2026:p1:c1\"],\"followup_queries\":[]}"
+    }
+  ]
+}

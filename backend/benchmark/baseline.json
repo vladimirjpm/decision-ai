@@ -1,0 +1,96 @@
+{
+  "base": {
+    "confidence": 0.8,
+    "accepted": [
+      "E1",
+      "E4"
+    ],
+    "contradicts": [
+      "E2"
+    ],
+    "rejected": [
+      "E3",
+      "E5"
+    ],
+    "supporting": [
+      "E1",
+      "E4"
+    ],
+    "conclusion": "AI regulation risk rose sharply after 2022, concentrated in formal 10-K risk factors."
+  },
+  "include-e3": {
+    "confidence": 0.6,
+    "accepted": [
+      "E1",
+      "E3",
+      "E4"
+    ],
+    "contradicts": [
+      "E2"
+    ],
+    "rejected": [
+      "E5"
+    ],
+    "supporting": [
+      "E1",
+      "E3",
+      "E4"
+    ],
+    "conclusion": "Once non-financial disclosures are included, AI risk signals appear more broadly but less consistently; the post-2022 trend looks suggestive rather than conclusive."
+  },
+  "include-e5": {
+    "confidence": 0.688,
+    "accepted": [
+      "E1",
+      "E4"
+    ],
+    "contradicts": [
+      "E2",
+      "E5"
+    ],
+    "rejected": [
+      "E3"
+    ],
+    "supporting": [
+      "E1",
+      "E4"
+    ],
+    "conclusion": "Including the speculative op-ed adds a disputed signal; the post-2022 trend still holds, with modestly lower certainty."
+  },
+  "exclude-e4": {
+    "confidence": 0.562,
+    "accepted": [
+      "E1"
+    ],
+    "contradicts": [
+      "E2"
+    ],
+    "rejected": [
+      "E3",
+      "E4",
+      "E5"
+    ],
+    "supporting": [
+      "E1"
+    ],
+    "conclusion": "With the Globex filing removed, the finding rests on a single issuer (Acme) \u2014 a noticeably weaker basis."
+  },
+  "exclude-e2": {
+    "confidence": 0.94,
+    "accepted": [
+      "E1",
+      "E4"
+    ],
+    "contradicts": [],
+    "rejected": [
+      "E2",
+      "E3",
+      "E5"
+    ],
+    "supporting": [
+      "E1",
+      "E4"
+    ],
+    "conclusion": "With the counter-signal removed, the post-2022 increase reads as unambiguous across the primary filings."
+  }
+}

@@ -1,0 +1,208 @@
+# DecisionAI evaluation spec (ADR-009 / ADR-016).
+#
+# Adding an eval = add a block under `cases`. NO new test code required.
+# Three levels read this one file (see README.md):
+#   level 1 (structure)  -> `structure:`  deterministic, CI
+#   level 2 (retrieval)  -> `retrieval:`  deterministic, CI
+#   level 3 (semantic)   -> `semantic:`   real LLM, manual (run_semantic_eval.py)
+#
+# Retrieval expectations below were measured against this corpus with the
+# semantic EmbeddingRetriever (fastembed / BGE-small) at top_k=8 — they are
+# facts, not guesses. Re-measured 2026-07-02 when embeddings replaced the
+# lexical placeholder (ADR-017): the sets shifted because embeddings match on
+# meaning, not shared tokens. Notable: the vaccine and prevalence questions now
+# surface their papers (lexical returned 0 chunks from them), and the
+# epidemiology question is now cleanly single-source (WHO), with the symptom-
+# paper noise gone. See project-eval-suite memory for the before/after.
+
+top_k: 8
+
+cases:
+  - id: factual_reliable_symptoms
+    question: "Which Long COVID symptoms are the most reliably confirmed?"
+    kind: strong_factual_verdict
+    # Embedding top-8 (2026-07-02): pone-0281884, ijerph-19-16010,
+    # biomedicines-13-02859 — three independent symptom/prevalence papers.
+    # nihpp dropped out of the top-8 for this phrasing under embeddings.
+    retrieval:
+      must_include_documents: [ijerph-19-16010]
+      min_distinct_documents: 2
+    structure:
+      min_evidence: 3
+      require_provenance: true
+    semantic:
+      verdict_contains_any: [fatigue]
+      confidence_band: high        # >= 0.70
+    # Control case for the variance run: a well-supported question. v3 must NOT
+    # depress confidence here — several independent documents should clear the
+    # single-source cap and keep confidence high.
+    paraphrases:
+      - "What are the most well-established symptoms of Long COVID?"
+      - "Which post-COVID symptoms have the strongest evidence behind them?"
+      - "What are the most commonly confirmed long-term effects of COVID-19?"
+      - "Which Long COVID symptoms do studies most consistently report?"
+      - "Which persistent COVID symptoms are best documented in the literature?"
+      - "What symptoms are most frequently identified as part of Long COVID?"
+      - "Which long-term COVID effects have the most robust supporting evidence?"
+
+  - id: multidoc_respiratory
+    question: "What are the most common respiratory symptoms of Long COVID?"
+    kind: multi_document
+    retrieval:
+      must_include_documents: [ijerph-19-16010, nihpp-2021]
+      min_distinct_documents: 2
+    structure:
+      min_evidence: 3
+      require_provenance: true
+    semantic:
+      verdict_contains_any: [dyspnea, cough, breath, respiratory]
+      min_distinct_documents: 2
+
+  - id: calibration_variants
+    question: "How do Long COVID symptoms differ across SARS-CoV-2 variants?"
+    kind: confidence_calibration
+    # Embedding top-8 (re-measured 2026-07-02): ijerph-19-16010 dominates 7/8,
+    # biomedicines-13-02859 the remaining 1 — distinct=2 but heavily single-
+    # dominant. KEY finding: embeddings do NOT turn this into a genuinely multi-
+    # source question, because the corpus has no real variant-specific coverage.
+    # So this stays the canonical single-dominant-source case and v3's cap
+    # correctly still applies — semantic retrieval fixes churn, it does not
+    # fabricate corroboration the corpus lacks. That is the right behaviour.
+    retrieval:
+      must_include_documents: [ijerph-19-16010]
+      min_distinct_documents: 2
+    structure:
+      min_evidence: 2
+      require_provenance: true
+    semantic:
+      # Canon of single-document over-counting (ADR-018,
+      # project-phase5-live-verification): confidence must NOT read 'high' when
+      # support is one-sided. Level 3 watches this; not asserted deterministically.
+      confidence_band: any
+      note: "single-dominant-source (ijerph 7/8) even under embeddings; v3 cap applies"
+    # Paraphrases of the same question, for the level-3 variance run
+    # (run_semantic_eval.py --paraphrase-variance calibration_variants --retriever ...).
+    # Measures consistency across rewordings: verdict flip, confidence swing (v2/v3),
+    # cited-document stability, critical-evidence churn. The historic lexical baseline
+    # in runs/variance-calibration_variants.json predates the 6-PDF corpus; re-run
+    # both retrievers on the current corpus for a clean before/after (see factual_*).
+    paraphrases:
+      - "Do Long COVID symptoms vary between different SARS-CoV-2 variants?"
+      - "Are the long-term effects of COVID different depending on which variant caused the infection?"
+      - "Which Long COVID symptoms are associated with specific coronavirus strains?"
+      - "How does the SARS-CoV-2 variant affect which post-COVID symptoms a patient develops?"
+      - "Is there a difference in Long COVID presentation between Delta, Omicron, and earlier strains?"
+      - "Does the variant of the initial infection change the risk of specific persistent symptoms?"
+      - "Are certain lingering COVID symptoms more common with particular virus variants?"
+
+  - id: living_with_experience
+    question: "How does long COVID affect patients daily lives, work, and mental health?"
+    kind: confidence_calibration
+    # Under lexical this was single-source (pone returned all 8 chunks). Under
+    # embeddings (re-measured 2026-07-02) pone still dominates (5/8) but nihpp (2)
+    # and biomedicines (1) now corroborate — semantic retrieval finds the daily-
+    # life/mental-health content in the other papers that lexical missed. pone
+    # remains the anchor; distinct docs are a bonus, not required.
+    retrieval:
+      must_include_documents: [pone-0281884]
+      min_distinct_documents: 1
+    structure:
+      min_evidence: 3
+      require_provenance: true
+    semantic:
+      verdict_contains_any: [fatigue, work, daily, mental, quality of life, social]
+      confidence_band: any
+      note: "single-source (pone-0281884); v3 should cap, not read 'high'"
+    paraphrases:
+      - "What is it like to live with long COVID day to day?"
+      - "How does long COVID impact people's ability to work and function?"
+      - "What psychological and social challenges do long COVID patients report?"
+      - "How does persistent COVID affect quality of life and mental health?"
+      - "What do qualitative studies say about the lived experience of long COVID?"
+      - "How do long COVID sufferers describe the effect on their daily routines?"
+      - "What emotional and everyday burdens are reported by long COVID patients?"
+
+  - id: epidemiology_surveillance
+    question: "What are the latest global trends in COVID-19 hospitalizations, mortality, and circulating variants?"
+    kind: single_source_dominant
+    # Under lexical this leaked symptom-paper noise (nihpp/ijerph chunks) into
+    # the top-8. Under embeddings (re-measured 2026-07-02) it is CLEANLY
+    # single-source: all 8 top chunks are who-epi-update, the off-topic symptom
+    # chunks are gone. This is the noise-suppression win of semantic retrieval —
+    # and a genuine single-source case for the v3 cap, no LLM rejection needed.
+    retrieval:
+      must_include_documents: [who-epi-update]
+      min_distinct_documents: 1
+    structure:
+      min_evidence: 3
+      require_provenance: true
+    semantic:
+      verdict_contains_any: [hospitalization, mortality, variant, omicron, trend, positivity]
+      note: "who-epi dominant; nihpp chunks are noise, not corroboration"
+    paraphrases:
+      - "What do recent surveillance reports show about COVID-19 hospitalizations and deaths?"
+      - "How are COVID-19 mortality and hospital admissions trending globally?"
+      - "Which SARS-CoV-2 variants are currently circulating worldwide?"
+      - "What is the current global epidemiological picture for COVID-19?"
+      - "What do the latest WHO updates say about COVID-19 test positivity and severity?"
+      - "How has the global burden of COVID-19 changed recently?"
+      - "What are the current worldwide trends in COVID-19 cases, ICU admissions, and variants?"
+
+  - id: vaccine_effectiveness
+    question: "How effective are COVID-19 vaccines at preventing severe disease?"
+    kind: semantic_recall_regression
+    # THE marquee case for embeddings. The lexical retriever could not surface
+    # the vaccine paper by meaning: paraphrases returned 0-1 srinivasan chunks,
+    # burying them under symptom/WHO noise (a vaccine question that misses the
+    # vaccine paper — the ADR-016 blocker in one line). Embeddings (2026-07-02)
+    # return all 8 top chunks from srinivasan-vaccine, cleanly. This case is a
+    # permanent guard that semantic recall for off-vocabulary questions holds.
+    retrieval:
+      must_include_documents: [srinivasan-vaccine]
+      min_distinct_documents: 1
+    structure:
+      min_evidence: 3
+      require_provenance: true
+    semantic:
+      verdict_contains_any: [vaccine, effectiveness, protection, severe, hospitalization]
+      note: "lexical returned 0-1 vaccine chunks; embeddings surface the paper"
+
+  - id: prevalence_longcovid
+    question: "How common is long COVID among people who had COVID-19?"
+    kind: semantic_recall_regression
+    # Second recall regression: lexical returned 0 chunks from the prevalence
+    # meta-analysis (biomedicines-13-02859) — "how common" shares no salient
+    # tokens with "prevalence"/"proportion". Embeddings (2026-07-02) split the
+    # top-8 evenly between pone (qualitative) and biomedicines (prevalence),
+    # surfacing the quantitative source lexical missed entirely.
+    retrieval:
+      must_include_documents: [biomedicines-13-02859]
+      min_distinct_documents: 2
+    structure:
+      min_evidence: 3
+      require_provenance: true
+    semantic:
+      verdict_contains_any: [prevalence, common, percent, proportion, risk, estimate]
+      note: "lexical missed the prevalence meta-analysis (0 chunks); embeddings surface it"
+
+# The fixture corpus: a subset of the loaded COVID papers, copied into ./corpus
+# so the suite is self-contained and CI-safe (no dependency on data-sources-pdf).
+corpus:
+  - id: nihpp-2021
+    file: nihpp-2021.pdf
+    title: "Post-acute COVID-19 effects meta-analysis (nihpp-2021.01.27.21250617)"
+  - id: ijerph-19-16010
+    file: ijerph-19-16010.pdf
+    title: "Long COVID symptom pooled estimates (ijerph-19-16010)"
+  - id: pone-0281884
+    file: pone-0281884.pdf
+    title: "Living with long COVID: systematic review (pone.0281884)"
+  - id: biomedicines-13-02859
+    file: biomedicines-13-02859.pdf
+    title: "Long COVID prevalence & risk factors: prospective cohorts meta-analysis (Halas 2025)"
+  - id: srinivasan-vaccine
+    file: srinivasan-vaccine.pdf
+    title: "COVID-19 vaccine effectiveness update (Srinivasan / ACIP 2025)"
+  - id: who-epi-update
+    file: who-epi-update.pdf
+    title: "WHO COVID-19 epidemiological update, special edition (Dec 2024)"

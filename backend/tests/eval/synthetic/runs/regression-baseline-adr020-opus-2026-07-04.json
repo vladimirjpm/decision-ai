@@ -1,0 +1,117 @@
+{
+  "tag": "adr020-opus-2026-07-04",
+  "split": "dev",
+  "gold_version": 1,
+  "spec_sha256": "d29038ee9d0c",
+  "recorded_at": "2026-07-03T21:26:59+00:00",
+  "model": "claude-opus-4-8",
+  "retriever": "embedding",
+  "confidence_model": "v3",
+  "results": {
+    "ctl-001": {
+      "status": "PASS",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "ctl-002": {
+      "status": "PASS",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "ctl-003": {
+      "status": "PASS",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "ctl-004": {
+      "status": "PASS",
+      "confidence": 0.9704,
+      "band": "high"
+    },
+    "ver-001": {
+      "status": "PASS",
+      "confidence": 0.5784,
+      "band": "medium"
+    },
+    "ver-003": {
+      "status": "PASS",
+      "confidence": 0.65,
+      "band": "medium"
+    },
+    "neg-001": {
+      "status": "FAIL",
+      "confidence": 0.31,
+      "band": "low"
+    },
+    "neg-002": {
+      "status": "PASS",
+      "confidence": 0.65,
+      "band": "medium"
+    },
+    "ent-001": {
+      "status": "FAIL",
+      "confidence": 0.804,
+      "band": "high"
+    },
+    "ent-002": {
+      "status": "PASS",
+      "confidence": 0.64,
+      "band": "medium"
+    },
+    "auth-001": {
+      "status": "PASS",
+      "confidence": 0.3254,
+      "band": "low"
+    },
+    "auth-002": {
+      "status": "PASS",
+      "confidence": 0.8264,
+      "band": "high"
+    },
+    "auth-003": {
+      "status": "PASS",
+      "confidence": 0.5784,
+      "band": "medium"
+    },
+    "hop-001": {
+      "status": "XFAIL",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "hop-003": {
+      "status": "PASS",
+      "confidence": 0.892,
+      "band": "high"
+    },
+    "noe-001": {
+      "status": "PASS",
+      "confidence": 0.0,
+      "band": "low"
+    },
+    "noe-003": {
+      "status": "PASS",
+      "confidence": 0.0,
+      "band": "low"
+    },
+    "dup-001": {
+      "status": "XFAIL",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "dup-002": {
+      "status": "XFAIL",
+      "confidence": 0.99,
+      "band": "high"
+    },
+    "fp-001": {
+      "status": "PASS",
+      "confidence": 0.9424,
+      "band": "high"
+    },
+    "fp-002": {
+      "status": "PASS",
+      "confidence": 0.99,
+      "band": "high"
+    }
+  }
+}

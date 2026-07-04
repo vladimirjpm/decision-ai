@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>DecisionAI — Dev Control</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #1a1d24; --border: #2a2f3a; --text: #e6e9ef;
+    --muted: #8b93a3; --accent: #6ea8fe; --green: #4caf80; --red: #e06c75;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    padding: 40px 20px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+  .row {
+    display: flex; align-items: center; justify-content: space-between;
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 10px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 10px; }
+  .dot.up { background: var(--green); }
+  .dot.down { background: var(--red); }
+  .label { font-weight: 600; }
+  .url { color: var(--muted); font-size: 12px; }
+  .url a { color: inherit; }
+  button {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 10px 18px; font-size: 14px; cursor: pointer;
+  }
+  button.primary { background: var(--green); color: #05130c; border-color: var(--green); font-weight: 700; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .actions { display: flex; gap: 10px; margin-top: 20px; }
+  .log {
+    margin-top: 20px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 12px; white-space: pre-wrap; max-height: 240px; overflow: auto; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>DecisionAI — Dev Control</h1>
+  <div class="sub">Start/stop the local dev stack yourself — no need to ask Claude.</div>
+
+  <div class="row">
+    <div><span id="dot-docker" class="dot down"></span><span class="label">Postgres</span></div>
+    <span class="url">decisionai-verify · :5544</span>
+  </div>
+  <div class="row">
+    <div><span id="dot-backend" class="dot down"></span><span class="label">Backend</span></div>
+    <span class="url"><a href="http://localhost:8000/api/config" target="_blank">localhost:8000</a></span>
+  </div>
+  <div class="row">
+    <div><span id="dot-frontend" class="dot down"></span><span class="label">Frontend</span></div>
+    <span class="url"><a href="http://localhost:5174/" target="_blank">localhost:5174</a></span>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="btn-start">Start everything</button>
+    <button id="btn-stop">Stop backend + frontend</button>
+  </div>
+
+  <div class="log" id="log">Ready.</div>
+</div>
+
+<script>
+  const el = (id) => document.getElementById(id);
+
+  async function refreshStatus() {
+    try {
+      const res = await fetch("/status");
+      const s = await res.json();
+      el("dot-docker").className = "dot " + (s.docker ? "up" : "down");
+      el("dot-backend").className = "dot " + (s.backend ? "up" : "down");
+      el("dot-frontend").className = "dot " + (s.frontend ? "up" : "down");
+    } catch (e) {
+      el("log").textContent = "status check failed: " + e;
+    }
+  }
+
+  function setBusy(busy) {
+    el("btn-start").disabled = busy;
+    el("btn-stop").disabled = busy;
+  }
+
+  el("btn-start").addEventListener("click", async () => {
+    setBusy(true);
+    el("log").textContent = "Starting docker + migrations + backend + frontend…\n(this can take a few seconds)";
+    try {
+      const res = await fetch("/start", { method: "POST" });
+      const data = await res.json();
+      el("log").textContent = data.log || (data.ok ? "Started." : "Start failed.");
+    } catch (e) {
+      el("log").textContent = "Start failed: " + e;
+    }
+    setBusy(false);
+    refreshStatus();
+  });
+
+  el("btn-stop").addEventListener("click", async () => {
+    setBusy(true);
+    el("log").textContent = "Stopping backend + frontend…";
+    try {
+      const res = await fetch("/stop", { method: "POST" });
+      const data = await res.json();
+      el("log").textContent = data.log || (data.ok ? "Stopped." : "Stop failed.");
+    } catch (e) {
+      el("log").textContent = "Stop failed: " + e;
+    }
+    setBusy(false);
+    refreshStatus();
+  });
+
+  refreshStatus();
+  setInterval(refreshStatus, 3000);
+</script>
+</body>
+</html>

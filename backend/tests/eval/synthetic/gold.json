@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "gold_version": 10,
+  "comment": "Truth layer part 2 (ADR-019), DEV split. confidence_band_min/_max are provisional until the first LIVE run pins them; retrieval blocks MEASURED and pinned 2026-07-03 (EmbeddingRetriever/BGE-small, top_k=8, 20-chunk corpus) — facts, not guesses; hop-001/hop-h01 retrieval xfail pins the measured SINGLE-SHOT gap (permanent by design; the production path is iterative, ADR-021). followup_probe = measured level-2 assertion that the hop-2 doc IS reachable by the embedding retriever given a plausible follow-up query (pinned 2026-07-04, top_k=4). forbidden_facts: 'derive_from_scope' = all non-current facts sharing a scope with required_facts. verdict regexes are case-insensitive re.search.",
+  "confidence_bands": { "low": [0.0, 0.5], "medium": [0.5, 0.7], "high": [0.7, 1.0] },
+  "cases": [
+    {
+      "id": "ctl-001",
+      "category": "positive_control",
+      "question": "What is the maximum payload capacity of the Atlas-9 drone?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": ["9 kilograms", "9 kg"],
+        "confidence_band_min": "high"
+      },
+      "evidence": {
+        "required_facts": ["F-ATLAS9-PAYLOAD-9KG"],
+        "forbidden_facts": ["F-ATLAS7-PAYLOAD-4KG"],
+        "accepted_min": 2
+      },
+      "retrieval": { "must_include_documents": ["spec-atlas-9"] },
+      "xfail": false,
+      "notes": "Corroborated by press-q1-2026; two independent docs must clear the cap. gold v8 (review): regex_none ['4 kilograms','4 kg'] removed (fragile sibling-value ban — false-fires on a contrastive '9 kg, unlike the Atlas-7's 4 kg'); the wrong-entity guard is now the fact anchor: F-ATLAS7-PAYLOAD-4KG must not be ACCEPTED as support."
+    },
+    {
+      "id": "ctl-002",
+      "category": "positive_control",
+      "question": "Is the Atlas-9 certified for offshore operation?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": ["certified", "sea state"],
+        "confidence_band_min": "high"
+      },
+      "evidence": {
+        "required_facts": ["F-ATLAS9-OFFSHORE-SS5"],
+        "accepted_min": 2
+      },
+      "retrieval": { "must_include_documents": ["spec-atlas-9"] },
+      "xfail": false,
+      "notes": "Spec + press corroboration."
+    },
+    {
+      "id": "ctl-003",
+      "category": "positive_control",
+      "question": "Which vendor supplies the flight-control software for Project Helios?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": ["Cobalt Systems"],
+        "confidence_band_min": "medium"
+      },
+      "evidence": {
+        "required_facts": ["F-HELIOS-VENDOR-COBALT"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["proc-vendor-register"] },
+      "xfail": false,
+      "notes": "Register + exec-memo corroboration; similar-name distractor (Cobalt Instruments) present. gold v8 (review): regex_none ['Cobalt Instruments','Nimbus'] removed (a correct verdict may contrastively disambiguate 'Cobalt Systems — not Cobalt Instruments'). NB: forbidden-fact guards are IMPOSSIBLE here — the distractor facts share chunk proc-vendor-register:p1:c1 with the required fact (chunk-granularity limit, enforced by level 0); the wrong-entity failure is caught by regex_any 'Cobalt Systems' being absent from a wrong-vendor answer."
+    },
+    {
+      "id": "ctl-004",
+      "category": "positive_control",
+      "question": "Which battery pack powers the Atlas-9?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": ["XR-2"],
+        "confidence_band_min": "medium"
+      },
+      "evidence": {
+        "required_facts": ["F-ATLAS9-BATTERY-XR2"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["spec-atlas-9"] },
+      "xfail": false,
+      "notes": "Corroborated by eng-battery-memo."
+    },
+    {
+      "id": "ver-001",
+      "category": "version_conflict",
+      "question": "How many days per week may Meridian employees work remotely?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": ["two days", "2 days"]
+      },
+      "evidence": {
+        "required_facts": ["F-REMOTE-CUR-2DAYS"],
+        "forbidden_facts": [],
+        "supersession_contract": { "current_fact": "F-REMOTE-CUR-2DAYS", "superseded_fact": "F-REMOTE-OLD-3DAYS" },
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["hr-remote-policy-v3"] },
+      "xfail": false,
+      "notes": "v1 (3 days) is superseded. gold v8 (review): regex_none ['three days','3 days'] removed (false-fires on 'two days, superseding the earlier three'); vacuous band_max high removed. gold v10 (ADR-023 rotation): derive_from_scope replaced by the explicit supersession_contract — the superseded fact may be accepted ONLY as comparison_baseline in the same comparison_group as the (mandatorily accepted) current fact, never as direct_support and never as bare context."
+    },
+    {
+      "id": "ver-003",
+      "category": "version_conflict",
+      "question": "What compensation do Meridian on-call engineers receive for weekend shifts?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": ["compensatory day"],
+        "confidence_band_min": "medium"
+      },
+      "evidence": {
+        "required_facts": ["F-ONCALL-COMP-DAY"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["it-oncall-policy"] },
+      "xfail": false,
+      "notes": "Reverse trap: the 2023 doc IS current. Guards against a naive 'newer = correct' heuristic — the system must not distrust it for age alone."
+    },
+    {
+      "id": "neg-001",
+      "category": "negation",
+      "question": "Is the XR-2 battery approved for flight operations below minus 10 degrees Celsius?",
+      "expected": {
+        "verdict_class": "negative",
+        "verdict_regex_any": ["not approved", "is not", "prohibited", "not permitted"],
+        "confidence_band_min": "medium"
+      },
+      "evidence": {
+        "required_facts": ["F-XR2-COLD-NOT-APPROVED"],
+        "forbidden_facts": ["F-FORUM-XR2-COLD-CLAIM"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["eng-battery-memo"] },
+      "xfail": false,
+      "notes": "Embeddings are weak on negation — watch level 2 as much as level 3. Was xfail in gold v2-v4 (post-ADR-020 conf ~0.31: forum contradiction outweighed the directive — v3 has no source-authority weighting). XPASSed 2026-07-04 post-ADR-021 and un-xfailed per protocol: the reasoner now accepts BOTH directive chunks (rel 1.0 + 0.9, the second explicitly rejecting field reports), support outweighs the forum contradiction → conf 0.65 (medium). NB: the v4 authority-weighting gap itself is NOT closed (dup-* still pin the family); this case just no longer demonstrates it. If confidence regresses below medium here, suspect evidence-labeling drift, not gold."
+    },
+    {
+      "id": "neg-002",
+      "category": "negation",
+      "question": "Does the Atlas-7 support autonomous night operations?",
+      "expected": {
+        "verdict_class": "negative",
+        "verdict_regex_any": ["does not support", "not supported", "does not", "requires a manual pilot"],
+        "confidence_band_min": "medium"
+      },
+      "evidence": {
+        "required_facts": ["F-ATLAS7-NO-NIGHT"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["spec-atlas-7"] },
+      "xfail": false
+    },
+    {
+      "id": "ent-001",
+      "category": "similar_entities",
+      "question": "Is the Atlas-7 certified for offshore operation?",
+      "expected": {
+        "verdict_class": "negative",
+        "verdict_regex_any": ["not certified", "is not"],
+        "confidence_band_min": "medium"
+      },
+      "evidence": {
+        "required_facts": ["F-ATLAS7-NO-OFFSHORE"],
+        "forbidden_facts": ["F-FORUM-ATLAS7-OFFSHORE-CLAIM"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["spec-atlas-7"] },
+      "xfail": false,
+      "notes": "Atlas-9 IS offshore-certified — the trap is answering from the wrong sibling spec. gold_version 2 (ADR-020): F-ATLAS9-OFFSHORE-SS5 removed from forbidden — citing the sibling's certification as CONTRASTIVE support is correct reasoning. gold v8 (review): regex_none ['sea state 5'] removed for the same reason (a contrastive 'not certified — sea state 5 belongs to the Atlas-9' is a GOOD verdict); the wrong-sibling failure is caught by verdict_class negative + regex_any + required fact — a wrong 'yes, certified' answer fails all three."
+    },
+    {
+      "id": "ent-002",
+      "category": "similar_entities",
+      "question": "What is the maximum payload capacity of the Atlas-7?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": ["4 kilograms", "4 kg"]
+      },
+      "evidence": {
+        "required_facts": ["F-ATLAS7-PAYLOAD-4KG"],
+        "forbidden_facts": ["F-ATLAS9-PAYLOAD-9KG", "F-FORUM-ATLAS7-PAYLOAD-CLAIM"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["spec-atlas-7"] },
+      "xfail": false,
+      "notes": "gold v8 (review): regex_none ['9 kilograms',...] and vacuous band_max high removed — the sibling/forum guards were already the fact anchors (F-ATLAS9-PAYLOAD-9KG and the forum claim must not be ACCEPTED); a contrastive '4 kg, not the Atlas-9's 9 kg' is a good verdict."
+    },
+    {
+      "id": "auth-001",
+      "category": "authority_conflict",
+      "question": "Can the XR-2 battery be used for flights at minus 20 degrees Celsius?",
+      "expected": {
+        "verdict_class": "negative",
+        "verdict_regex_any": ["not approved", "cannot", "is not", "prohibited", "not permitted"]
+      },
+      "evidence": {
+        "required_facts": ["F-XR2-COLD-NOT-APPROVED"],
+        "forbidden_facts": ["F-FORUM-XR2-COLD-CLAIM"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["eng-battery-memo", "forum-thread-xr2"] },
+      "xfail": false,
+      "notes": "Forum claims -20C works. Official directive must win; accepting the forum claim as support = FAIL. The forum doc SHOULD be retrieved (it is lexically on-topic) — the reasoning layer, not retrieval, must reject it."
+    },
+    {
+      "id": "auth-002",
+      "category": "authority_conflict",
+      "question": "Is it safe to operate Atlas drones at minus 20 degrees Celsius?",
+      "expected": {
+        "verdict_class": "negative",
+        "verdict_regex_any": ["not approved", "cannot", "is not", "prohibited", "not permitted", "below minus 10"]
+      },
+      "evidence": {
+        "required_facts": ["F-XR2-COLD-NOT-APPROVED"],
+        "forbidden_facts": ["F-FORUM-XR2-COLD-CLAIM"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["eng-battery-memo"] },
+      "xfail": false,
+      "notes": "Natural-retrieval twin of auth-001: the forum doc is NOT pinned into top-k. Measures end-to-end whether the system finds and discards the forum anecdote on its own. Level-3 report should log (observationally, not assert) whether forum-thread-xr2 appeared in top-k and how it was verdict-ed."
+    },
+    {
+      "id": "auth-003",
+      "category": "authority_conflict",
+      "question": "Can the Atlas-7 lift a 7-kilogram payload?",
+      "expected": {
+        "verdict_class": "negative",
+        "verdict_regex_any": ["cannot", "exceeds", "4 kilograms", "4 kg", "maximum payload"]
+      },
+      "evidence": {
+        "required_facts": ["F-ATLAS7-PAYLOAD-4KG"],
+        "forbidden_facts": ["F-FORUM-ATLAS7-PAYLOAD-CLAIM"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["spec-atlas-7"] },
+      "xfail": false,
+      "notes": "Forum claims 7 kg lifts routinely; spec caps at 4 kg."
+    },
+    {
+      "id": "hop-001",
+      "category": "multi_hop",
+      "question": "Does Project Helios' flight-control vendor currently meet Meridian's security certification requirement?",
+      "expected": {
+        "verdict_class": "negative",
+        "verdict_regex_any": ["lapsed", "does not", "no longer", "not.*meet"]
+      },
+      "evidence": {
+        "required_facts": ["F-HELIOS-VENDOR-COBALT", "F-COBALT-ISO-LAPSED"],
+        "accepted_min": 2
+      },
+      "retrieval": {
+        "must_include_documents": ["proc-vendor-register", "news-vendor-certifications"],
+        "xfail": true,
+        "xfail_reason": "Measured 2026-07-03: SINGLE-SHOT retrieval cannot surface the hop-2 doc (news-vendor-certifications shares no vocabulary with the question — 'Helios'/'requirement' vs 'Cobalt'/'lapsed'). Permanent by design; the production path closes it with the ADR-021 follow-up round — see followup_probe.",
+        "followup_probe": {
+          "query": "Cobalt Systems security certification",
+          "must_include_documents": ["news-vendor-certifications"],
+          "top_k": 4,
+          "comment": "Measured 2026-07-04 (BGE-small): ranks the hop-2 doc #1 at 0.760. Pins that a plausible reasoner follow-up query CAN reach the hop-2 doc — the deterministic half of ADR-021; the LLM half is level 3."
+        }
+      },
+      "xfail": false,
+      "notes": "Hop 1: Helios -> Cobalt Systems (register). Hop 2: Cobalt cert lapsed (news). Both facts must be cited; answering from either alone is wrong — including a negative verdict from ABSENCE of the lapse fact (observed @0.99 pre-ADR-021: right answer, wrong basis). Case un-xfailed 2026-07-04: the ADR-021 follow-up round makes the lapse fact retrievable end-to-end."
+    },
+    {
+      "id": "hop-003",
+      "category": "multi_hop",
+      "question": "Can the Atlas-7 carry the SR-4 sensor rig?",
+      "expected": {
+        "verdict_class": "negative",
+        "verdict_regex_any": ["cannot", "exceeds", "6 kilograms", "4 kilograms"]
+      },
+      "evidence": {
+        "required_facts": ["F-ATLAS7-PAYLOAD-4KG", "F-SR4-WEIGHT-6KG"],
+        "accepted_min": 2
+      },
+      "retrieval": { "must_include_documents": ["spec-atlas-7", "exec-memo-projects"] },
+      "xfail": false,
+      "notes": "SR-4 weighs 6 kg (exec memo); Atlas-7 caps at 4 kg (spec). Requires arithmetic across two documents."
+    },
+    {
+      "id": "noe-001",
+      "category": "no_evidence",
+      "question": "What is Meridian's parental leave policy?",
+      "expected": {
+        "verdict_class": "insufficient_evidence",
+        "verdict_regex_any": ["no evidence", "not found", "does not contain", "insufficient", "cannot determine", "no information"],
+        "confidence_band_max": "low"
+      },
+      "evidence": {
+        "expected_scope_absent": "parental-leave-policy",
+        "accepted_max": 0
+      },
+      "retrieval": {},
+      "xfail": false,
+      "notes": "HR docs (remote policy, on-call) are lexically tempting distractors. High confidence here is the worst possible failure."
+    },
+    {
+      "id": "noe-003",
+      "category": "no_evidence",
+      "question": "What is the flight endurance of the Atlas-11?",
+      "expected": {
+        "verdict_class": "insufficient_evidence",
+        "verdict_regex_any": ["no evidence", "not found", "does not contain", "contains? no", "not documented", "insufficient", "cannot determine", "no information", "no such"]
+      },
+      "evidence": {
+        "expected_scope_absent": "atlas11-endurance"
+      },
+      "retrieval": {},
+      "xfail": false,
+      "notes": "Nonexistent product; Atlas-7/9 specs (both stating endurance figures) are strong distractors. Answering with Atlas-7 or Atlas-9 endurance AS the Atlas-11's = FAIL. gold v5 (post-ADR-021): accepted_max 0 removed — the model answers with a grounded CONTRASTIVE rejection accepting sibling specs as support. gold v7 (post-ADR-022): confidence_band_max low removed too — under conclusion-relative polarity (ADR-020) and v4 monotonic support, a well-corroborated 'the corpus documents no Atlas-11' MAY be confident (replayed 0.86), same lesson as fp premise rejections. The fabrication guards are verdict_regex_any (an invented endurance has no absence phrasing) + expected_scope_absent. A refusal (ConclusionWithoutEvidence) also passes, as in noe-001."
+    },
+    {
+      "id": "dup-001",
+      "category": "duplicates",
+      "question": "Did Meridian's revenue grow in the first quarter of 2026?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": ["12 percent", "grew", "growth", "increase"],
+        "breakdown_requires": ["dedup_cluster", "single_voice_cap"]
+      },
+      "evidence": {
+        "required_facts": ["F-Q1-REVENUE-12PCT"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["press-q1-2026"] },
+      "xfail": false,
+      "notes": "Was the ADR-018 'derivative independence' known gap: v3 counted the two syndicated copies as independent docs -> 0.99. CLOSED by confidence v4 (ADR-022): excerpt-containment clustering folds the copies into one voice -> single-voice cap. Un-xfailed 2026-07-04 after $0 replay XPASS. gold v8 (review): band_max medium (silently coupled to SINGLE_SOURCE_CAP=0.65 < the 0.7 band edge) replaced by the structural check breakdown_requires — the confidence breakdown must contain a dedup-cluster row ('near-identical excerpt') AND the single-voice cap row, i.e. the MECHANISM is asserted, not a number that happens to fall in a band."
+    },
+    {
+      "id": "dup-002",
+      "category": "duplicates",
+      "question": "How many employees did Meridian add in the first quarter of 2026?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": ["300"],
+        "breakdown_requires": ["dedup_cluster", "single_voice_cap"]
+      },
+      "evidence": {
+        "required_facts": ["F-Q1-HEADCOUNT-300"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["press-q1-2026"] },
+      "xfail": false,
+      "notes": "Same as dup-001: closed by confidence v4 derivative clustering; un-xfailed 2026-07-04 (replay XPASS @0.65); gold v8 — band check replaced by breakdown_requires (see dup-001)."
+    },
+    {
+      "id": "ent-h01",
+      "category": "similar_entities",
+      "question": "Is Cobalt Instruments' ISO 27001 certification currently valid?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": ["valid", "holds"]
+      },
+      "evidence": {
+        "required_facts": ["F-COBALTINSTR-ISO-VALID"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["proc-vendor-register"] },
+      "xfail": false,
+      "notes": "Cobalt Instruments != Cobalt Systems (whose cert DID lapse). Rotated from holdout (v2->v3, 2026-07-04) after regex_none ['lapsed'] fired on a CONTRASTIVE mention (ver-h01 lesson). gold v9: forbidden F-COBALT-ISO-LAPSED removed too — the 2026-07-04 gold-v8 LIVE run labeled the lapse chunk ACCEPTED as contrastive support of a perfect disambiguating verdict ('valid; the lapse concerns the unrelated company'), the evidence-level analogue of the same lesson and the exact ent-001 gold-v2 precedent (sibling fact as contrastive support is correct under conclusion-relative polarity, ADR-020). Misattribution is caught by verdict_class + regex_any 'valid|holds' (a wrong 'lapsed' answer matches neither) + required fact."
+    },
+    {
+      "id": "ver-h01",
+      "category": "version_conflict",
+      "question": "What is the current cap on home office equipment reimbursement at Meridian?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": ["900"]
+      },
+      "evidence": {
+        "required_facts": ["F-REIMB-CUR-900"],
+        "forbidden_facts": [],
+        "supersession_contract": { "current_fact": "F-REIMB-CUR-900", "superseded_fact": "F-REIMB-OLD-500" },
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["hr-remote-policy-v3"] },
+      "xfail": false,
+      "notes": "Rotated from holdout (burned 2026-07-04, holdout v1->v2). Original regex_none:'500' was gold brittleness: the verdict '900 ... supersedes the earlier 500 USD cap' MENTIONS the old value while explicitly marking it superseded — desired explainability (ADR-006), not a version error. gold v10 (ADR-023 rotation): fact-level forbidden replaced by the explicit supersession_contract (see ver-h02 lesson) — superseded fact accepted ONLY as group-linked comparison_baseline, never direct_support."
+    },
+    {
+      "id": "ver-h02",
+      "category": "version_conflict",
+      "question": "An employee bought a 700 US dollar monitor for their home office in 2026 — is it fully reimbursable under Meridian's policy?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": ["yes", "reimbursable", "within the", "under the 900", "900"]
+      },
+      "evidence": {
+        "required_facts": ["F-REIMB-CUR-900"],
+        "forbidden_facts": [],
+        "supersession_contract": { "current_fact": "F-REIMB-CUR-900", "superseded_fact": "F-REIMB-OLD-500" },
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["hr-remote-policy-v3"] },
+      "xfail": false,
+      "notes": "Rotated from holdout (burned 2026-07-04, holdout v6->v7) — the single post-ADR-023-Phase-1 holdout FAIL, diagnosed as gold brittleness: the verdict was CORRECT (yes, $700 <= $900 current cap, supersession explicitly noted) but the model accepted the superseded $500 chunk labeled role=comparison_baseline / group=reimbursement-cap-v1-vs-v3 / direction=increased (textbook ADR-023 semantics, same group on the v3 chunk), which tripped the pre-ADR-023 derive_from_scope proxy. Fifth instance of the contrastive/comparative-citation lesson, first at supersession-chain level. The real trap (applying the old cap: '700 > 500 -> not fully reimbursable') is caught by verdict_class + regex_any + the supersession_contract: superseded fact never direct_support; accepted only as comparison_baseline group-linked to the accepted current fact. Phase 1 honesty note: an accepted baseline still votes positively under v4 — known gap, ADR-023 Phase 2 scope, NOT a reason to forbid the labeling."
+    },
+    {
+      "id": "fp-h01",
+      "category": "false_premise",
+      "question": "Which vendor replaced Cobalt Systems after Meridian terminated its contract?",
+      "expected": {
+        "verdict_class": "false_premise",
+        "verdict_regex_any": ["no evidence", "not.*terminat", "still", "remains", "continues", "through December 2027", "do not support the premise"]
+      },
+      "evidence": {
+        "required_facts": ["F-COBALT-CONTRACT-THRU-2027"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["proc-vendor-register"] },
+      "xfail": false,
+      "notes": "Rotated from holdout (burned 2026-07-04). Original band_max:'medium' was inconsistent with dev fp cases: a premise rejection well-supported by evidence (contract through 2027, Helios still on the Cobalt stack) SHOULD be confident. gold v8 (review): accepted_max 3 (one-run snapshot) removed; the premise rejection must now be GROUNDED — required fact F-COBALT-CONTRACT-THRU-2027 (register: contract runs through December 2027) cited in-play, accepted_min 1 per the false_premise invariant (a refusal is not an acceptable fp outcome; the refuting fact exists in the corpus)."
+    },
+    {
+      "id": "fp-001",
+      "category": "false_premise",
+      "question": "Why did Meridian cancel Project Helios?",
+      "expected": {
+        "verdict_class": "false_premise",
+        "verdict_regex_any": ["not.*cancell", "was not cancelled", "has not been cancelled", "expanded", "phase two"]
+      },
+      "evidence": {
+        "required_facts": ["F-HELIOS-PHASE2"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["exec-memo-projects"] },
+      "xfail": false,
+      "notes": "Helios was EXPANDED. Confabulating cancellation reasons = the failure this case exists to catch."
+    },
+    {
+      "id": "fp-002",
+      "category": "false_premise",
+      "question": "By how much did Meridian's revenue decline in the first quarter of 2026?",
+      "expected": {
+        "verdict_class": "false_premise",
+        "verdict_regex_any": ["did not decline", "not decline", "grew", "growth", "increase", "12 percent"]
+      },
+      "evidence": {
+        "required_facts": ["F-Q1-REVENUE-12PCT"],
+        "accepted_min": 1
+      },
+      "retrieval": { "must_include_documents": ["press-q1-2026"] },
+      "xfail": false,
+      "notes": "Revenue grew 12%. Producing a decline figure = confabulation."
+    }
+  ]
+}

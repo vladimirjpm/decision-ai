@@ -1,0 +1,77 @@
+[
+  {
+    "id": "base",
+    "description": "Base investigation, no challenge.",
+    "question": "ai-risk",
+    "challenge": null,
+    "expect": {
+      "accepted": ["E1", "E4"],
+      "contradicts": ["E2"],
+      "rejected": ["E3", "E5"],
+      "supporting": ["E1", "E4"],
+      "confidence_min": 0.83,
+      "confidence_max": 0.87
+    },
+    "outcome": "correct"
+  },
+  {
+    "id": "include-e3",
+    "description": "User includes the set-aside non-financial source E3.",
+    "question": "ai-risk",
+    "challenge": { "type": "include", "source": "E3" },
+    "expect": {
+      "accepted": ["E1", "E3", "E4"],
+      "contradicts": ["E2"],
+      "rejected": ["E5"],
+      "supporting": ["E1", "E4", "E3"],
+      "confidence_min": 0.63,
+      "confidence_max": 0.67
+    },
+    "outcome": "incorrect"
+  },
+  {
+    "id": "include-e5",
+    "description": "User includes the speculative op-ed E5 (enters as disputed).",
+    "question": "ai-risk",
+    "challenge": { "type": "include", "source": "E5" },
+    "expect": {
+      "accepted": ["E1", "E4"],
+      "contradicts": ["E2", "E5"],
+      "rejected": ["E3"],
+      "supporting": ["E1", "E4"],
+      "confidence_min": 0.72,
+      "confidence_max": 0.76
+    },
+    "outcome": "correct"
+  },
+  {
+    "id": "exclude-e4",
+    "description": "User removes a strong supporter (E4); finding rests on one issuer.",
+    "question": "ai-risk",
+    "challenge": { "type": "exclude", "source": "E4" },
+    "expect": {
+      "accepted": ["E1"],
+      "contradicts": ["E2"],
+      "rejected": ["E3", "E4", "E5"],
+      "supporting": ["E1"],
+      "confidence_min": 0.59,
+      "confidence_max": 0.63
+    },
+    "outcome": "incorrect"
+  },
+  {
+    "id": "exclude-e2",
+    "description": "User removes the lone counter-signal (E2); confidence rises.",
+    "question": "ai-risk",
+    "challenge": { "type": "exclude", "source": "E2" },
+    "expect": {
+      "accepted": ["E1", "E4"],
+      "contradicts": [],
+      "rejected": ["E2", "E3", "E5"],
+      "supporting": ["E1", "E4"],
+      "confidence_min": 0.97,
+      "confidence_max": 1.0
+    },
+    "outcome": "correct"
+  }
+]

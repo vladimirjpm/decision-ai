@@ -1,0 +1,122 @@
+{
+  "mode": "live",
+  "recorded_at": "2026-07-02T18:06:33+00:00",
+  "case_id": "vaccine_effectiveness",
+  "note": "lexical returned 0-1 vaccine chunks; embeddings surface the paper",
+  "model": "claude-opus-4-8",
+  "effort": "high",
+  "retriever": "embedding",
+  "runs": [
+    {
+      "label": "base",
+      "question": "How effective are COVID-19 vaccines at preventing severe disease?",
+      "verdict": "COVID-19 vaccines provide meaningful additional protection against severe disease, including hospitalizations and critical illness in adults aged ≥65, with protection against critical illness appearing higher and more durable than against milder outcomes.",
+      "evidence": [
+        {
+          "source_id": "srinivasan-vaccine:p23:c2",
+          "title": "srinivasan-vaccine (p.23)",
+          "excerpt": "VE against hospitalization and critical illness in children could not be estimated",
+          "verdict": "accepted",
+          "reason": "Discusses effectiveness of COVID-19 vaccines and notes VE against hospitalization and critical illness, though noting limits in children.",
+          "relevance": 0.6,
+          "relevance_rationale": "On-topic about severe disease VE but partly about measurement limitations and children.",
+          "document_id": "srinivasan-vaccine",
+          "page": 23,
+          "chunk_id": "srinivasan-vaccine:p23:c2",
+          "hypothesis_id": "h1"
+        },
+        {
+          "source_id": "srinivasan-vaccine:p17:c1",
+          "title": "srinivasan-vaccine (p.17)",
+          "excerpt": "VE of 2023-2024 COVID-19 vaccination against COVID-19–associated emergency department/urgent care encounters",
+          "verdict": "rejected",
+          "reason": "Describes VE against emergency department/urgent care encounters and methodology, not severe disease.",
+          "relevance": 0.2,
+          "relevance_rationale": "Concerns milder outcomes and calculation methods rather than severe disease.",
+          "document_id": "srinivasan-vaccine",
+          "page": 17,
+          "chunk_id": "srinivasan-vaccine:p17:c1",
+          "hypothesis_id": "h1"
+        },
+        {
+          "source_id": "srinivasan-vaccine:p50:c1",
+          "title": "srinivasan-vaccine (p.50)",
+          "excerpt": "COVID-19 vaccines provide moderate protection against infection in older children and adults",
+          "verdict": "rejected",
+          "reason": "Focuses on infection and transmission protection, not severe disease.",
+          "relevance": 0.2,
+          "relevance_rationale": "Addresses infection and transmission rather than severe disease outcomes.",
+          "document_id": "srinivasan-vaccine",
+          "page": 50,
+          "chunk_id": "srinivasan-vaccine:p50:c1",
+          "hypothesis_id": "h1"
+        },
+        {
+          "source_id": "srinivasan-vaccine:p19:c1",
+          "title": "srinivasan-vaccine (p.19)",
+          "excerpt": "Estimates of COVID-19 Vaccine Effectiveness in Adults",
+          "verdict": "rejected",
+          "reason": "Merely a section title with no data.",
+          "relevance": 0.1,
+          "relevance_rationale": "Header slide lacking substantive findings.",
+          "document_id": "srinivasan-vaccine",
+          "page": 19,
+          "chunk_id": "srinivasan-vaccine:p19:c1",
+          "hypothesis_id": "h1"
+        },
+        {
+          "source_id": "srinivasan-vaccine:p7:c1",
+          "title": "srinivasan-vaccine (p.7)",
+          "excerpt": "CDC primarily uses the test-negative design (TND), to measure vaccine effectiveness",
+          "verdict": "rejected",
+          "reason": "Explains test-negative design methodology, not effectiveness against severe disease.",
+          "relevance": 0.2,
+          "relevance_rationale": "Methodological description without severe disease results.",
+          "document_id": "srinivasan-vaccine",
+          "page": 7,
+          "chunk_id": "srinivasan-vaccine:p7:c1",
+          "hypothesis_id": "h1"
+        },
+        {
+          "source_id": "srinivasan-vaccine:p23:c1",
+          "title": "srinivasan-vaccine (p.23)",
+          "excerpt": "protection appeared to be higher and more durable against critical illness compared to less severe outcomes",
+          "verdict": "accepted",
+          "reason": "Directly states vaccination provided additional protection against COVID-19-associated hospitalizations and critical illness, with higher durability against critical illness.",
+          "relevance": 0.95,
+          "relevance_rationale": "Directly reports vaccine effectiveness against severe outcomes like hospitalization and critical illness.",
+          "document_id": "srinivasan-vaccine",
+          "page": 23,
+          "chunk_id": "srinivasan-vaccine:p23:c1",
+          "hypothesis_id": "h1"
+        },
+        {
+          "source_id": "srinivasan-vaccine:p50:c2",
+          "title": "srinivasan-vaccine (p.50)",
+          "excerpt": "Effectiveness of Bivalent mRNA COVID-19 Vaccines in Preventing SARS-CoV-2 Infection",
+          "verdict": "rejected",
+          "reason": "Reference citations about infection prevention, not severe disease.",
+          "relevance": 0.1,
+          "relevance_rationale": "Bibliographic references on infection outcomes.",
+          "document_id": "srinivasan-vaccine",
+          "page": 50,
+          "chunk_id": "srinivasan-vaccine:p50:c2",
+          "hypothesis_id": "h1"
+        },
+        {
+          "source_id": "srinivasan-vaccine:p36:c1",
+          "title": "srinivasan-vaccine (p.36)",
+          "excerpt": "against COVID-19–associated emergency department/urgent care encounters among immunocompetent pregnant women",
+          "verdict": "rejected",
+          "reason": "Concerns VE against emergency department/urgent care encounters in pregnant women, not severe disease.",
+          "relevance": 0.2,
+          "relevance_rationale": "Focuses on milder outcomes and methodology in pregnancy.",
+          "document_id": "srinivasan-vaccine",
+          "page": 36,
+          "chunk_id": "srinivasan-vaccine:p36:c1",
+          "hypothesis_id": "h1"
+        }
+      ]
+    }
+  ]
+}

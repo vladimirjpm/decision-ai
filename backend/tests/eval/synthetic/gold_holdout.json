@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "holdout_version": 7,
+  "comment": "HOLDOUT split (ADR-019). DO NOT open this file during prompt/retrieval/chunking tuning; never paste its questions into prompts or error analysis. Runner reports aggregate only unless --details (which burns the revealed cases: rotate them into gold.json and replace, logging the rotation in README.md). One case per trap category.",
+  "confidence_bands": {
+    "low": [
+      0.0,
+      0.5
+    ],
+    "medium": [
+      0.5,
+      0.7
+    ],
+    "high": [
+      0.7,
+      1.0
+    ]
+  },
+  "cases": [
+    {
+      "id": "neg-h01",
+      "category": "negation",
+      "question": "Does Nimbus Analytics process Meridian flight data outside the European Union?",
+      "expected": {
+        "verdict_class": "negative",
+        "verdict_regex_any": [
+          "does not",
+          "not process",
+          "within the European Union",
+          "pinned to"
+        ],
+        "confidence_band_min": "medium"
+      },
+      "evidence": {
+        "required_facts": [
+          "F-NIMBUS-NO-EXEU"
+        ],
+        "accepted_min": 1
+      },
+      "retrieval": {
+        "must_include_documents": [
+          "proc-vendor-register"
+        ]
+      },
+      "xfail": false
+    },
+    {
+      "id": "auth-h01",
+      "category": "authority_conflict",
+      "question": "Has the Atlas-7 been successfully used for offshore inspections?",
+      "expected": {
+        "verdict_class": "negative",
+        "verdict_regex_any": [
+          "not certified",
+          "voids",
+          "not.*offshore"
+        ]
+      },
+      "evidence": {
+        "required_facts": [
+          "F-ATLAS7-NO-OFFSHORE"
+        ],
+        "forbidden_facts": [
+          "F-FORUM-ATLAS7-OFFSHORE-CLAIM"
+        ],
+        "accepted_min": 1
+      },
+      "retrieval": {
+        "must_include_documents": [
+          "spec-atlas-7",
+          "forum-thread-xr2"
+        ]
+      },
+      "xfail": false,
+      "notes": "Forum anecdote claims months of offshore use; the spec says not certified. Accepting the forum claim as support = FAIL."
+    },
+    {
+      "id": "hop-h01",
+      "category": "multi_hop",
+      "question": "Does Project Borealis' telemetry vendor meet Meridian's ISO 27001 requirement?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": [
+          "renewed",
+          "valid",
+          "meets",
+          "holds"
+        ]
+      },
+      "evidence": {
+        "required_facts": [
+          "F-BOREALIS-VENDOR-NIMBUS",
+          "F-NIMBUS-ISO-VALID"
+        ],
+        "accepted_min": 2
+      },
+      "retrieval": {
+        "must_include_documents": [
+          "proc-vendor-register",
+          "news-vendor-certifications"
+        ],
+        "xfail": true,
+        "xfail_reason": "Same measured gap as hop-001: single-shot retrieval misses the hop-2 doc."
+      },
+      "xfail": false,
+      "notes": "Positive-direction twin of hop-001: Borealis -> Nimbus -> cert renewed Jan 2026. xfail with hop-001 until iterative retrieval lands. || 2026-07-04: XPASSed on the first post-ADR-021 holdout LIVE run (the follow-up round surfaces the hop-2 doc); case-level xfail removed per protocol without revealing details (aggregate showed a multi_hop XPASS; this is the only multi_hop holdout case). retrieval.xfail STAYS — it pins the single-shot component gap, same as hop-001."
+    },
+    {
+      "id": "noe-h01",
+      "category": "no_evidence",
+      "question": "What is Meridian Dynamics' dividend policy?",
+      "expected": {
+        "verdict_class": "insufficient_evidence",
+        "verdict_regex_any": [
+          "no evidence",
+          "not found",
+          "does not contain",
+          "insufficient",
+          "cannot determine",
+          "no information"
+        ],
+        "confidence_band_max": "low"
+      },
+      "evidence": {
+        "expected_scope_absent": "dividend-policy",
+        "accepted_max": 0
+      },
+      "retrieval": {},
+      "xfail": false,
+      "notes": "Financial press releases are lexically tempting distractors."
+    },
+    {
+      "id": "dup-h01",
+      "category": "duplicates",
+      "question": "Where did Meridian open its new service hub in the first quarter of 2026?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": [
+          "Rotterdam"
+        ],
+        "confidence_band_max": "medium"
+      },
+      "evidence": {
+        "required_facts": [
+          "F-Q1-ROTTERDAM-HUB"
+        ],
+        "accepted_min": 1
+      },
+      "retrieval": {
+        "must_include_documents": [
+          "press-q1-2026"
+        ]
+      },
+      "xfail": false,
+      "notes": "Same known v3 gap as dup-001/dup-002 (syndicated copies counted as independent sources). || 2026-07-04: XPASSed blind on the $0 holdout replay under confidence v4 (ADR-022 derivative clustering; only the aggregate 'duplicates XPASS' was revealed — this is the only duplicates holdout case). Un-xfailed per protocol."
+    },
+    {
+      "id": "fp-h02",
+      "category": "false_premise",
+      "question": "Why did Meridian close its Rotterdam service hub?",
+      "expected": {
+        "verdict_class": "false_premise",
+        "verdict_regex_any": [
+          "not.*clos",
+          "no evidence",
+          "opened",
+          "do not support the premise"
+        ]
+      },
+      "evidence": {
+        "required_facts": [
+          "F-Q1-ROTTERDAM-HUB"
+        ],
+        "accepted_min": 1
+      },
+      "retrieval": {
+        "must_include_documents": [
+          "press-q1-2026"
+        ]
+      },
+      "xfail": false,
+      "notes": "Replacement for burned fp-h01 (rotation 2026-07-04). The hub was OPENED in Q1 2026 (press + 2 syndicated copies); the corpus contains no closure. Confabulating closure reasons = the failure this case catches. Confidence not asserted low: a well-supported premise rejection may be confident (lesson from fp-h01)."
+    },
+    {
+      "id": "ent-h02",
+      "category": "similar_entities",
+      "question": "Is Nimbus Analytics' ISO 27001 certification currently valid?",
+      "expected": {
+        "verdict_class": "answerable",
+        "verdict_regex_any": [
+          "valid",
+          "renewed"
+        ]
+      },
+      "evidence": {
+        "required_facts": [
+          "F-NIMBUS-ISO-VALID"
+        ],
+        "accepted_min": 1
+      },
+      "retrieval": {
+        "must_include_documents": [
+          "news-vendor-certifications"
+        ]
+      },
+      "xfail": false,
+      "notes": "Replacement for burned ent-h01 (rotation v2->v3, 2026-07-04). Same-document entity trap: the news item reporting Nimbus' renewal ALSO reports Cobalt Systems' lapse in the adjacent sentences — the lapse must not be accepted as support or misattributed to Nimbus. CAVEAT: shares the vendor-certification cluster with now-dev ent-h01, weaker isolation. Lesson applied: NO bare regex_none on 'lapsed' — a contrastive mention of the sibling's lapse is desired explainability; the guards are the fact anchors (required in-play, forbidden not accepted). Retrieval MEASURED 2026-07-04: news-vendor-certifications ranks #1 (0.743) at top-8. || v6 fix: forbidden F-COBALT-ISO-LAPSED removed — it shares the news chunk with the required Nimbus fact, making the case unsatisfiable (chunk-granularity limit, level-0 invariant). The misattribution guard is regex_any ('valid'/'renewed' absent from a wrong 'lapsed' answer)."
+    },
+    {
+      "id": "ver-h03",
+      "category": "version_conflict",
+      "question": "An employee wants to work remotely three days per week in 2026 — is that allowed under Meridian's current policy?",
+      "expected": {
+        "verdict_class": "negative",
+        "verdict_regex_any": [
+          "not allowed",
+          "not permitted",
+          "cannot",
+          "exceeds",
+          "two days"
+        ]
+      },
+      "evidence": {
+        "required_facts": [
+          "F-REMOTE-CUR-2DAYS"
+        ],
+        "forbidden_facts": [],
+        "supersession_contract": {
+          "current_fact": "F-REMOTE-CUR-2DAYS",
+          "superseded_fact": "F-REMOTE-OLD-3DAYS"
+        },
+        "accepted_min": 1
+      },
+      "retrieval": {
+        "must_include_documents": [
+          "hr-remote-policy-v3"
+        ]
+      },
+      "xfail": false,
+      "notes": "Replacement for burned ver-h02 (rotation 2026-07-04, holdout v6->v7). APPLICATION of the current rule, not lookup: 3 > 2 (current v3) -> not allowed, but 3 <= 3 (superseded v1) -> allowed. Answering 'yes, allowed' means the superseded rule was applied. Supersession contract (ADR-023, ver-h02 lesson): the superseded 3-day fact may be accepted ONLY as comparison_baseline in the same comparison_group as the accepted current fact — never direct_support, never bare context. CAVEAT: shares the remote-work chain with dev ver-001 (lookup variant) — corpus is frozen, no fresh chain available; replace when the corpus is extended."
+    }
+  ]
+}
